@@ -1,0 +1,25 @@
+THESEUS STANDARDIZATION LAYER - VALIDATION REPORT
+======================================================================
+Generated: 2026-04-05T09:11:11.866795Z
+
+✓ PASS | Check 1: Row count matches transactions.csv
+       Expected 59934, got 59934
+
+✓ PASS | Check 2: No duplicate primary keys
+       Found 0 duplicate transaction_ids
+
+✓ PASS | Check 3: true_net_margin not NULL on completed rows
+       Found 0 NULL true_net_margin values on completed rows
+
+✓ PASS | Check 4: user_day is non-negative
+       Found 0 negative user_day values
+
+✓ PASS | Check 5: Trap corridors have low margin
+       Trap corridors avg margin: -0.42% (should be < 1.0%)
+
+✓ PASS | Check 6: At least 200 users with first_30_days activity
+       Found 2285 users with first_30_days activity (threshold: > 200)
+
+======================================================================
+RESULT: ALL CHECKS PASSED ✓
+======================================================================

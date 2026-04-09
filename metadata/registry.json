@@ -1,0 +1,158 @@
+{
+  "generated_at": "2026-04-05T09:11:11.865201Z",
+  "client": "payd",
+  "data_reference_date": "2025-06-30",
+  "analytical_tables": {
+    "analytical_events": {
+      "grain": "transaction",
+      "row_count": 59934,
+      "primary_key": "transaction_id",
+      "date_range": {
+        "min": "2025-01-02",
+        "max": "2025-06-30"
+      },
+      "columns": {
+        "transaction_id": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "user_id": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "b2b_client_id": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "transaction_date": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "amount_usd": {
+          "type": "DOUBLE",
+          "is_derived": false
+        },
+        "fee_usd": {
+          "type": "DOUBLE",
+          "is_derived": false
+        },
+        "status": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "is_batch": {
+          "type": "BOOLEAN",
+          "is_derived": false
+        },
+        "corridor": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "day_of_week": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "net_fx_margin": {
+          "type": "DOUBLE",
+          "is_derived": false
+        },
+        "provider_cost": {
+          "type": "DOUBLE",
+          "is_derived": false
+        },
+        "user_signup_date": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "user_segment": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "country_of_residence": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "client_signup_date": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "contract_tier": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "primary_corridor": {
+          "type": "VARCHAR",
+          "is_derived": false
+        },
+        "user_day": {
+          "type": "BIGINT",
+          "is_derived": true
+        },
+        "week_start": {
+          "type": "TIMESTAMP",
+          "is_derived": true
+        },
+        "month_start": {
+          "type": "TIMESTAMP",
+          "is_derived": true
+        },
+        "true_net_margin": {
+          "type": "DOUBLE",
+          "is_derived": true
+        },
+        "margin_pct": {
+          "type": "DOUBLE",
+          "is_derived": true
+        },
+        "is_completed": {
+          "type": "INTEGER",
+          "is_derived": true
+        },
+        "is_first_30_days": {
+          "type": "INTEGER",
+          "is_derived": true
+        }
+      },
+      "business_objects": [
+        "HighValueUser",
+        "LeakyCorridors",
+        "AtRiskClient"
+      ]
+    },
+    "credit_signals": {
+      "grain": "user_week",
+      "row_count": 58317,
+      "primary_key": "user_id, week_start",
+      "date_range": {
+        "min": "2025-01-06",
+        "max": "2025-06-30"
+      },
+      "columns": {
+        "signal_id": {
+          "type": "VARCHAR"
+        },
+        "user_id": {
+          "type": "VARCHAR"
+        },
+        "week_start": {
+          "type": "VARCHAR"
+        },
+        "tx_count_week": {
+          "type": "BIGINT"
+        },
+        "total_amount_usd": {
+          "type": "DOUBLE"
+        },
+        "avg_days_between_tx": {
+          "type": "DOUBLE"
+        },
+        "missed_weeks": {
+          "type": "BIGINT"
+        }
+      },
+      "business_objects": [
+        "HighValueUser"
+      ]
+    }
+  }
+}

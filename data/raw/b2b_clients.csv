@@ -1,0 +1,501 @@
+b2b_client_id,client_name,signup_date,primary_corridor,contract_tier,account_manager
+ab4f904a-4158-4016-969c-a1f31f9e32f8,"Rodriguez, Figueroa and Sanchez",2025-03-03,EU→ZA,premium,James Hale
+9a60f5f8-40ac-4713-abea-de9dcba7460f,Doyle Ltd,2025-02-10,US→NG,standard,Ann Henry
+899592de-4554-4e90-a265-0f9c740d893c,"Mcclain, Miller and Henderson",2025-03-17,EU→ZA,standard,James Hale
+9d197e58-c266-48b6-9e7b-0b6b1f8f754e,Davis and Sons,2025-01-24,US→KE,standard,Nicholas Simmons
+a2ff1a86-0ecb-47d8-af4d-2f58d52f2d16,"Guzman, Hoffman and Baldwin",2025-04-13,US→KE,premium,Lisa Edwards
+3f5b51ab-817a-482e-aaac-0b5bb34cb913,"Gardner, Robinson and Lawrence",2025-01-15,US→KE,premium,Donna Ward
+60b0d50c-2a05-4654-bff8-c966c54741d9,Blake and Sons,2025-04-05,EU→NG,enterprise,Jacob Davis
+626771ea-1f61-4e26-97cb-52fb49770683,"Henderson, Ramirez and Lewis",2025-01-27,US→GH,standard,Teresa Reynolds
+19218347-7dce-40bf-8bbd-33de55cac829,Garcia-James,2025-01-31,US→TZ,standard,Nicholas Simmons
+c06dbe57-9edf-4355-aa97-50dab8ef4dbd,Abbott-Munoz,2025-03-07,EU→NG,standard,Nicholas Simmons
+41fa387d-80e2-4640-9663-9fdc68ee95fc,Blair PLC,2025-04-12,EU→NG,standard,David Garcia
+02c17951-349d-4b03-896f-8e8b81379ebb,Dudley Group,2025-02-07,US→GH,premium,Scott Miller
+048aa89e-0796-438b-992e-db1d2beba452,Arnold Ltd,2025-02-20,US→KE,standard,Teresa Reynolds
+650ca816-e453-4daf-a1cf-a48d8ee14fc9,"Mcclure, Ward and Lee",2025-02-12,EU→NG,standard,David Garcia
+98644d52-2bc8-493c-93b8-06c5d6e40eed,Williams and Sons,2025-03-11,EU→KE,premium,James Hale
+8ead7b68-3ca4-4c10-8f3e-f9f7477fc803,Galloway-Wyatt,2025-02-13,US→TZ,premium,Jacob Davis
+a9db4b20-6499-4fb3-b3fb-e97c92646222,James Group,2025-02-14,US→KE,standard,James Hale
+224a4845-684b-4ebd-8c82-acbce643f359,"Flowers, Martin and Kelly",2025-04-04,EU→ZA,premium,Jacob Davis
+6e5e1ed0-96ab-4d9b-92cb-12e693b7b4a8,"Adams, Zuniga and Wong",2025-02-12,US→KE,premium,David Garcia
+9f32225f-d731-46c4-9ba4-4fce31ae4a22,"Reid, Ferguson and Sanchez",2025-01-28,EU→ZA,standard,Jacob Davis
+225a17dc-b9de-4492-91e8-a8292097e1c8,Gray-Mayo,2025-03-19,US→GH,premium,Donna Ward
+b9f029c9-a0c2-466b-ac11-cc6197d8bf67,"Watts, Robinson and Nguyen",2025-01-26,US→TZ,premium,Whitney Dean
+e9608c2b-c149-4585-90e5-a1c53717671b,Perez Inc,2025-03-31,EU→ZA,standard,David Garcia
+470ac231-d1c9-4dd4-954d-e3d2cb2acfd5,Morales-Jones,2025-02-07,US→TZ,standard,Whitney Dean
+4404fdfd-70b1-46c6-9a75-4a9c32d70b8c,"Walter, Edwards and Rios",2025-03-15,EU→GH,enterprise,David Garcia
+fa3b1b40-0e84-4532-a8a5-b578f7b2b0d3,Wilkerson-Day,2025-01-20,EU→ZA,standard,Donna Ward
+15551d0d-981c-4dce-aec1-b7fb405ad72b,Baker and Sons,2025-02-21,EU→ZA,standard,Nicholas Simmons
+35d5bfb7-8c9d-4efd-96f9-e2325893322b,"Hoffman, Baker and Richards",2025-04-02,EU→NG,standard,Jacob Davis
+7e61fb5b-751f-49c1-8ecd-97c8d269552b,"Ross, Robinson and Bright",2025-01-30,US→KE,premium,Jacob Davis
+60106ade-44e1-423d-85bb-4d0d187c8fd4,"Snyder, Campos and Callahan",2025-03-29,US→KE,premium,Donna Ward
+52b84594-d1b0-43ae-af90-7e58a60617da,Burton Ltd,2025-02-03,EU→KE,premium,Ann Henry
+1ee7f627-1456-454f-adaa-f8228d03e2e5,Carlson-Cruz,2025-02-21,EU→KE,premium,Ann Henry
+736c3287-41cd-4988-be50-64f9a30e6e36,"Ferrell, Rice and Maddox",2025-04-01,EU→KE,premium,Teresa Reynolds
+aa01cb27-fb82-492f-b4b7-841a737d6f75,Frazier Inc,2025-02-11,US→GH,enterprise,Teresa Reynolds
+5759e371-dcb8-4e42-9a6e-d39da11daa40,"Dyer, Potter and Mack",2025-04-29,US→KE,standard,Teresa Reynolds
+682409a7-c2f3-4568-bd48-744c3e391e99,Rodriguez-Graham,2025-02-04,US→KE,premium,Nicholas Simmons
+6216fc6f-0061-4ade-898d-15f4efb64c89,Smith-Bowen,2025-02-12,EU→KE,premium,David Garcia
+8cb2b563-3266-46e0-84be-89c7a63cd979,"Baker, Mason and White",2025-01-17,US→GH,premium,Teresa Reynolds
+148bbb0d-89cd-4052-824a-315b16e77aa5,Harrell LLC,2025-02-26,EU→ZA,enterprise,Lisa Edwards
+4b4d9fc6-116f-43ee-bb8d-ab02cf50da56,"Romero, Gonzalez and Brooks",2025-03-07,US→TZ,premium,Nicholas Simmons
+5ebcdd11-7aea-4c43-bd81-959acab56cc1,Ryan PLC,2025-04-21,US→KE,premium,Scott Miller
+f936b7a0-081a-4bbc-857b-831b74aabe9b,George Group,2025-01-25,EU→GH,standard,Donna Ward
+adab3445-8b8d-4acd-8e12-375d765450f8,Rodriguez LLC,2025-01-31,EU→ZA,standard,Scott Miller
+40ddab66-a7d7-4c41-bda0-89cf944e8a56,Allen-Allen,2025-02-14,US→TZ,standard,Lisa Edwards
+9afeef75-6351-459a-868d-abc334754d4f,"Arroyo, Miller and Tucker",2025-02-27,US→GH,standard,Ann Henry
+03b51157-c496-428f-8f3e-f1c71587f118,Spence PLC,2025-03-09,EU→NG,standard,Jacob Davis
+38621d3b-cc4b-487c-adec-5895ecf829a7,Anderson Group,2025-02-15,EU→KE,standard,David Garcia
+75072213-1cee-4d75-b0f2-ec784cd6f42b,"Martin, Rose and Obrien",2025-01-11,EU→NG,standard,Lisa Edwards
+9f6e7005-69f8-4dec-b596-1a770dfd7075,Hickman Ltd,2025-03-24,EU→NG,premium,Lisa Edwards
+8da66837-87f8-4144-a014-745b6b06f0ae,"Harris, Collins and Carney",2025-02-19,EU→ZA,standard,Nicholas Simmons
+89d89f91-cd56-4983-936f-1aeb62debf36,"Brooks, Lam and Hayes",2025-03-03,EU→NG,standard,Lisa Edwards
+5d52cac9-fec6-415c-aa87-667cb0b45c8f,Walker LLC,2025-01-24,EU→KE,standard,Whitney Dean
+d80211bf-fe27-43b9-8890-52cfce65887d,Chapman and Sons,2025-02-23,US→GH,standard,Teresa Reynolds
+0c406fed-738c-45ef-88ca-2c3c5316f5d6,"Robinson, Jones and Welch",2025-03-16,EU→KE,enterprise,Teresa Reynolds
+b234cd1f-0165-40f3-b3e0-a9e976c5cbf3,Jones Inc,2025-02-04,EU→NG,premium,Ann Henry
+40fa0327-d1e8-4589-98c4-413a19f9f344,Jones-Young,2025-03-05,US→TZ,premium,Donna Ward
+7134e8cb-5743-47ae-b491-cea2fa48154e,"Washington, Ryan and Cummings",2025-02-26,EU→ZA,standard,Scott Miller
+1efcb5a5-d73d-464b-86ad-61b07503e0a2,"Johnston, Sanchez and Kennedy",2025-02-28,EU→GH,premium,David Garcia
+b9d292e4-d650-4f93-b627-9386ab886648,Lee-Davis,2025-01-08,EU→NG,standard,Nicholas Simmons
+09aa651a-5c8a-4460-a7a4-ce87a3ad42a4,Gomez-Jenkins,2025-01-20,US→GH,standard,Jacob Davis
+ae228fca-4ebe-445d-8874-908ea62a1b1b,"Brown, Valdez and Lucas",2025-02-17,US→TZ,enterprise,Lisa Edwards
+9dfbf160-bf99-4da0-9c9c-c091dc755e86,Powell LLC,2025-01-09,US→GH,premium,James Hale
+bcaecc89-7c8c-4125-a47d-381c2ccbeb50,Wright and Sons,2025-03-07,US→KE,premium,Jacob Davis
+42107748-2eb0-497a-a5bf-89200bc2a43f,"West, Henderson and Ramirez",2025-02-19,EU→NG,premium,Jacob Davis
+26a681e4-4ed2-4afe-a62d-fbf1231dd3d7,Baxter Inc,2025-03-01,EU→NG,premium,Ann Henry
+93eb7ccf-6ccb-4fd7-85c8-83eebf66e56e,Morton-Chase,2025-01-25,EU→NG,premium,Scott Miller
+1cc64b37-79d7-495c-9608-b04524bc5a3b,Williams PLC,2025-06-01,US→GH,standard,Nicholas Simmons
+fe3bbc3c-f6a7-4400-a3a3-92f8c19f3f3b,Novak and Sons,2025-01-19,EU→GH,standard,Scott Miller
+8df5d134-8ff0-4efe-af3f-84a6bc09f3a4,Russell Group,2025-01-18,EU→NG,standard,Lisa Edwards
+b3e33c4e-fc1b-454c-8812-207550a24a25,Hancock Inc,2025-02-28,EU→NG,standard,Donna Ward
+94ea1d78-f959-4be9-b0e0-1211fb914eb8,Gray Group,2025-03-08,EU→NG,standard,Jacob Davis
+f0efd77d-fd22-4c37-a990-effc04ea8f47,House-Glover,2025-02-02,EU→NG,enterprise,Scott Miller
+cce9027a-f7c3-40c7-9d59-73c67bc2b60f,Henderson-Bernard,2025-03-24,EU→GH,enterprise,Whitney Dean
+8f4e5330-0eb3-424f-9e1f-0ac5b27b9c39,"Stanley, Tucker and Lee",2025-02-15,US→KE,standard,Lisa Edwards
+9c5a6015-6785-4878-99c9-142cac12dd50,Novak PLC,2025-02-07,EU→NG,premium,Ann Henry
+d18161d5-1d00-4ecb-a894-7dc24ef45025,"Daniels, Adkins and Brown",2025-02-21,EU→GH,standard,Scott Miller
+45ff0f9e-286e-4ac4-a235-6a547f974123,"Woods, Calhoun and Schmidt",2025-01-20,EU→ZA,enterprise,David Garcia
+a27f2c7f-118f-4c67-a618-4a85ebb8e195,Yu Inc,2025-06-08,EU→KE,standard,Donna Ward
+55aafcce-f28c-4a98-8ea8-0250bab611d6,Jones Inc,2025-01-09,EU→NG,standard,Whitney Dean
+f67a0dc9-c377-44a2-8dd5-2f0591f59481,"Hensley, Powell and David",2025-01-05,EU→NG,standard,Scott Miller
+ad36e448-e7f4-4c5e-9462-196b45882442,"Sanchez, Wheeler and Harvey",2025-01-16,US→KE,premium,James Hale
+e8b62707-b808-4142-b815-ea0f074003a3,Sandoval-Cunningham,2025-02-26,EU→GH,standard,Scott Miller
+89b752cf-4c4d-4684-b44b-e52992ef6fc7,Donovan-Harris,2025-01-18,EU→NG,premium,Whitney Dean
+c2ce8f67-59df-4802-a750-2ed495880a46,"Edwards, Baker and Anderson",2025-01-14,EU→ZA,enterprise,Lisa Edwards
+8aabbfb1-c684-41dc-8348-8d67a29cce33,"Evans, Stewart and Walton",2025-02-26,US→KE,standard,James Hale
+ca964c7b-3be7-4ae5-b2e3-56b63040149f,Smith PLC,2025-02-03,EU→ZA,standard,Lisa Edwards
+9b666f35-b28b-4b07-9198-aff3ead9142f,"Ferrell, Jones and Lewis",2025-02-22,US→GH,enterprise,Teresa Reynolds
+702c06a8-6121-4870-9c68-166194c169f8,Anderson-Bailey,2025-03-13,US→KE,premium,James Hale
+a1c9da29-01e8-4411-b00e-3587ff8304e8,Suarez LLC,2025-01-28,EU→NG,standard,Lisa Edwards
+b2788622-47ca-49bc-a05f-fd214c218a59,Moore-Bass,2025-02-08,US→KE,standard,David Garcia
+48d737f3-6645-4595-9872-5d4ac34d4954,"Turner, Riggs and Roman",2025-01-27,EU→NG,standard,David Garcia
+2c06af7d-4996-40f7-8203-5f407cb4b97b,"Smith, Montoya and Evans",2025-02-15,EU→ZA,premium,James Hale
+10e66ae3-da73-40b9-ab29-6c78042d982b,"Garcia, Humphrey and Baker",2025-02-08,US→KE,premium,Ann Henry
+82272ac3-c8e2-43b4-9704-3ffec8206257,Newton and Sons,2025-02-25,EU→GH,standard,David Garcia
+dcd41e42-321f-40ee-afb4-39aece712375,Campbell-Clark,2025-03-22,EU→GH,standard,David Garcia
+9cdf530c-6a3c-4bec-a85f-2ceead52d376,Harris-Walters,2025-03-10,EU→ZA,standard,Nicholas Simmons
+358c840a-b83e-4ad8-bef2-d14da938817e,Wagner-King,2025-01-13,EU→ZA,enterprise,Ann Henry
+09d94a9a-39d2-46d5-bdbb-c0b2bc20c397,Davis Group,2025-02-03,EU→NG,premium,Scott Miller
+0360949a-33de-4a3f-9e8d-454077b4c1c8,Williams-Cook,2025-01-25,EU→NG,enterprise,Lisa Edwards
+0de8d52b-95ae-45dc-afdf-f245ce08d157,Walsh LLC,2025-02-05,EU→NG,enterprise,Ann Henry
+96f57d30-eaa0-438f-b049-31e832701c80,Figueroa PLC,2025-03-29,EU→GH,standard,Donna Ward
+3e5786ce-f151-4a4e-a3d4-573b5ca30097,"Patterson, Smith and Jones",2025-01-15,EU→ZA,premium,James Hale
+9e272ca6-8087-4de7-8808-2295b4406d6a,"Mckee, Gardner and Davenport",2025-01-27,EU→ZA,premium,David Garcia
+7bc9bbc7-f193-42d2-9e70-672dc68f007d,"Tran, Jordan and Williams",2025-02-08,EU→GH,premium,Jacob Davis
+8b2ccf9e-0b00-4b87-b9da-1cab36a91b6d,Nolan-Flynn,2025-01-31,EU→ZA,standard,Donna Ward
+7ed9fa06-5783-4eb0-9ddc-a22a66350503,Nolan and Sons,2025-01-22,US→TZ,premium,Whitney Dean
+bcffe14f-964d-4d7e-81ef-4d5c279a04f9,"Wright, Garcia and Deleon",2025-02-21,EU→NG,standard,Scott Miller
+913653fd-74f6-446f-8755-a237c5a8f04d,Dickson-Brady,2025-02-13,US→KE,standard,James Hale
+26bc3ace-3f70-47b1-b04e-b5156d1bad28,Hancock and Sons,2025-01-29,EU→NG,standard,Ann Henry
+c3900800-e5ca-47f6-b231-efcb46f35284,Johnson-Doyle,2025-01-10,US→GH,enterprise,James Hale
+5903af1e-857b-4f29-ab91-6f71d53677bb,Patton-Jenkins,2025-03-04,EU→NG,enterprise,Donna Ward
+f7b1ca15-fd62-4ff6-b58c-0a83abd10214,"Shields, Cochran and Adams",2025-01-25,US→TZ,standard,Lisa Edwards
+28848663-079c-4064-b216-4e562b29d199,"Rodriguez, Brennan and Garrison",2025-05-02,US→KE,premium,Jacob Davis
+118701c0-32d6-429c-8d50-4977aaf3e136,Gonzalez Group,2025-04-03,US→NG,standard,Ann Henry
+9c9cc2df-b110-41c0-84c2-ef34887c5035,Torres-Pope,2025-03-15,US→TZ,enterprise,Jacob Davis
+94514aff-c500-4f44-8748-79aec357c6f5,Walker Ltd,2025-03-07,US→GH,enterprise,Scott Miller
+8b8fa082-9a18-40d7-9186-26fcdb944f51,Ross LLC,2025-03-30,EU→NG,standard,Whitney Dean
+1a5b06c8-093d-43b5-9d7a-9111f6b003b0,Rasmussen LLC,2025-03-24,US→NG,premium,Whitney Dean
+e9edb2bb-149e-4502-9424-d4bc73ce863b,May-Ross,2025-02-23,US→KE,premium,Whitney Dean
+fbbb8aad-3cce-484c-a4f6-de851f134e23,"Rivera, Johnson and Wiley",2025-03-02,EU→KE,standard,Ann Henry
+9d9cfeb7-b975-4bc6-9f1c-921e6a974f9f,White-Estes,2025-04-11,US→TZ,premium,Ann Henry
+6da76791-3a9d-453f-8c8c-640ac8f4c9a0,Johnson-Carlson,2025-02-23,US→NG,premium,Lisa Edwards
+32ea456d-6e67-4859-8f2d-7ecbf0509f2f,Chandler-Edwards,2025-01-23,US→KE,premium,Donna Ward
+5fe6a8ce-85a3-4530-b9f0-c514201231d6,"Joyce, Wilson and Lam",2025-03-24,US→TZ,premium,Donna Ward
+709af16b-c677-4ca0-9eeb-a517a954f597,Scott Ltd,2025-03-05,US→GH,standard,Lisa Edwards
+a2aab099-722f-4c66-9c80-daef91f0c2db,Smith-Frost,2025-01-07,US→GH,standard,Ann Henry
+e9e08e28-4903-48a8-9d79-d3e719f3a256,"Mcdaniel, Bentley and Mclaughlin",2025-02-08,US→KE,standard,Nicholas Simmons
+33801cff-a549-4fd6-b317-e9d202299777,Diaz Inc,2025-01-27,US→TZ,enterprise,Ann Henry
+b2109eed-95e4-49f9-be46-4164c6351900,"Mccall, Hanson and Alvarado",2025-04-07,EU→NG,enterprise,David Garcia
+7c49fa8a-de2b-4fb1-83d0-8a77047b6334,Cortez LLC,2025-02-05,EU→NG,premium,Ann Henry
+30edffb1-be65-4fc5-85fd-d326e1d6b60f,"Parker, Ortiz and Powell",2025-01-19,EU→ZA,standard,James Hale
+c92289c7-85f2-41b9-b640-f4e15061b178,Spencer-Lee,2025-03-28,EU→GH,standard,Donna Ward
+3aa0903a-0746-4f95-a1e3-e79cc4b0ce2d,"Bentley, Byrd and Orr",2025-01-23,EU→ZA,enterprise,Whitney Dean
+442b5643-9c89-4312-96c0-496fd6e32aac,"Carroll, Sullivan and Bass",2025-01-08,US→GH,enterprise,Lisa Edwards
+7d0f028d-be8b-4624-b368-708ee9947356,Mitchell-Jordan,2025-02-28,US→NG,standard,Whitney Dean
+96b2191f-3a8b-4493-948c-0b2d55e29189,"Lawson, Morris and Ramos",2025-02-22,EU→GH,standard,Nicholas Simmons
+4b48dc8f-e631-4b25-be27-40969967ed56,"Lewis, Kennedy and Santana",2025-02-16,EU→ZA,standard,Lisa Edwards
+d9c07a4c-8090-4ef7-9e66-aeb77a7e08b4,"Jackson, Miller and Robertson",2025-02-25,EU→GH,premium,Lisa Edwards
+1d423131-4df1-4f66-a115-f124585378dd,"Harvey, Davis and Crane",2025-03-15,EU→NG,premium,Teresa Reynolds
+df448453-d2e6-4e17-830a-471846618924,Chambers and Sons,2025-02-25,EU→NG,standard,David Garcia
+7986ffa1-1005-4c8a-8a30-ed09654fa154,Hernandez Inc,2025-01-27,EU→KE,standard,Teresa Reynolds
+f70241a7-3b1a-45b0-9d34-d600552a3dee,Riggs PLC,2025-01-14,EU→NG,premium,Lisa Edwards
+7fcb1bd3-5f88-44b3-babc-926ac46af45f,Gibson Ltd,2025-01-08,EU→NG,standard,Nicholas Simmons
+b61a1894-0dd6-4388-8b68-4690b254f72b,"Lee, Horton and Snyder",2025-03-11,EU→KE,enterprise,Scott Miller
+1528c072-de6f-4b61-ae34-39af81bb9589,Hernandez Ltd,2025-02-03,US→KE,standard,David Garcia
+28870094-0165-48ad-9727-19182a3d8d56,Stafford Inc,2025-01-27,EU→NG,standard,Teresa Reynolds
+b8426697-da90-4267-b031-2080c1225038,Robinson-Brock,2025-01-08,US→KE,premium,Nicholas Simmons
+43782716-78ce-4ef8-804a-751e3946a89b,"Holmes, Williams and Wright",2025-02-01,US→NG,premium,James Hale
+a7c8e0b3-418a-4bed-a953-47b32dfda372,Bryant Group,2025-03-04,US→TZ,standard,Scott Miller
+d022c0b9-1f03-46b4-8e49-00fb835f5682,"Schmidt, Hansen and Stewart",2025-02-23,US→GH,standard,James Hale
+0ea0e91b-249a-403c-871c-a676a487de9f,Salazar-Ball,2025-01-20,US→KE,enterprise,Teresa Reynolds
+4d4aabc3-9622-413f-9ec3-08d0def450dc,"Simmons, Meadows and Griffin",2025-02-04,EU→ZA,premium,Lisa Edwards
+e74c4f09-ad84-4cb2-8fcd-b6ae7763c50d,Manning Group,2025-01-20,EU→ZA,standard,James Hale
+c7d89946-0d26-4711-af3f-8d90bbd37570,Green-Wright,2025-01-07,US→KE,premium,Scott Miller
+ae5e88d2-19d8-4347-817b-fab9312993c4,"Ramirez, Strickland and Washington",2025-04-19,US→KE,standard,Donna Ward
+129a2bae-8e87-44ff-9c61-4ad1e2daa6b6,Hill Inc,2025-01-25,US→GH,standard,Lisa Edwards
+132db8fa-7953-415d-818c-c310775baf2c,"Mitchell, Nelson and Flores",2025-03-31,US→KE,standard,Ann Henry
+f2703fd4-f28b-4758-bb4e-2c9e8459f04f,"Miller, Hernandez and Reyes",2025-02-06,EU→KE,premium,Whitney Dean
+5c61cf63-6aa3-4c9f-9447-7f18c49b2a32,Mccarthy Inc,2025-03-08,EU→NG,standard,James Hale
+4f37da6a-2772-4ef4-be0c-045c9d0496bc,Russell-Daniels,2025-03-10,EU→ZA,standard,David Garcia
+d3f73705-32fd-42e2-8096-bfb9beaf67f9,Brown-Wall,2025-02-18,EU→NG,standard,David Garcia
+33f21ebb-0c12-49ab-92dd-5e18d621d8c2,Stein-Silva,2025-03-04,US→GH,premium,David Garcia
+ab19f94d-9097-4038-a0aa-922222e45e43,"Smith, Gilmore and Johnston",2025-03-06,US→TZ,standard,Whitney Dean
+27851ffe-c3ab-4ddb-bb24-73d9dbd55962,Smith-Bell,2025-03-20,US→GH,enterprise,Donna Ward
+d98c17eb-7bf4-4fdb-b642-0b8918646853,Castaneda-Ashley,2025-01-06,US→GH,enterprise,Donna Ward
+58edf984-c4b4-43ad-8cad-4b23427985eb,Medina-Navarro,2025-01-24,EU→NG,standard,Lisa Edwards
+e5f0a261-f9e0-4c2a-8282-398866fd4050,"Hurst, Freeman and Nelson",2025-05-12,EU→GH,standard,Jacob Davis
+217e1064-bb35-4f88-b6c3-db001e0a9c3a,Johnson-Rogers,2025-01-06,US→GH,premium,Whitney Dean
+3ca92324-c263-41da-8759-4e2e5a8db35a,"Yates, Ramsey and Pittman",2025-01-31,EU→NG,standard,Ann Henry
+147fff7b-789c-4d7b-a37d-251b47708662,Hooper PLC,2025-02-14,US→GH,standard,Whitney Dean
+72016bb1-23b4-4658-960d-84caac9033cd,Meadows PLC,2025-02-25,US→NG,enterprise,Donna Ward
+8e9044c6-e7b1-495e-afc1-631c65b2bd62,"Alvarado, Miller and Patterson",2025-03-30,US→TZ,premium,Nicholas Simmons
+fa2b4cb6-24ee-43a3-a03a-8313565424ec,White-Green,2025-02-24,EU→NG,standard,Scott Miller
+d3a6e168-4b28-4711-b058-34af197727b2,Lewis-Murphy,2025-04-01,EU→NG,premium,James Hale
+f0abf4a8-183d-4c67-9ab7-1370338073ac,Ramirez-Bean,2025-01-30,EU→NG,premium,Donna Ward
+e31649df-3379-47d0-9c55-c10e394fddfa,King-Miller,2025-01-03,EU→KE,standard,Ann Henry
+ce18b86d-8935-4f67-898d-651a4e667e4d,Curry Inc,2025-03-21,EU→GH,standard,Lisa Edwards
+bde416d9-7bcb-44cd-9b74-66bacd054f7a,Walker-Jones,2025-02-05,US→NG,standard,Lisa Edwards
+23ab0722-06c5-4710-8b4f-71fd436dbf88,"Williams, Johnson and Wright",2025-01-18,US→GH,standard,Teresa Reynolds
+7371e836-fa51-497a-a6b7-571177f6c609,Howell and Sons,2025-04-15,EU→NG,standard,Scott Miller
+5d07d9ba-122a-4671-92e9-e3ad109b9d04,Wells Inc,2025-01-19,EU→NG,premium,Teresa Reynolds
+43120535-4211-48a8-a89c-110cf639d338,"Gould, Marshall and Scott",2025-01-30,US→NG,premium,Jacob Davis
+d56bc071-3392-40a1-b218-3140ce7a2999,Jackson-Lawson,2025-02-16,EU→ZA,enterprise,Jacob Davis
+53bc29b2-034c-4225-815b-405c43f40837,"Higgins, Strickland and Martin",2025-02-10,EU→KE,standard,Nicholas Simmons
+257f4f60-4709-43f1-ad26-cd65e40bbda4,Rodriguez-Johnson,2025-01-24,US→KE,standard,Lisa Edwards
+33d943d7-cdfe-4f45-ab1a-c515dfc1e343,Johnston-Odonnell,2025-03-10,US→TZ,standard,Nicholas Simmons
+ae477f59-d5c2-43a6-bad4-639da029730c,Sanders-Espinoza,2025-01-21,EU→NG,enterprise,Whitney Dean
+90b24405-b393-4a41-a39e-058f18a0f8b9,Vargas Ltd,2025-03-27,US→GH,standard,James Hale
+54bb35bd-2897-4f32-a2eb-de5f1d5703b4,Garcia LLC,2025-04-26,US→KE,standard,Ann Henry
+efe4ea1d-5213-48a5-b9ab-bda33e8d5f91,"Burke, Martinez and Riggs",2025-02-22,EU→NG,standard,David Garcia
+ba5b0917-28e7-4a3e-858d-974d9cc964fc,Reed Group,2025-02-22,US→NG,standard,Lisa Edwards
+6cc08523-dd9e-4482-a1b6-4db0a3b9b122,"Wood, Hunter and Peterson",2025-01-20,US→KE,standard,Lisa Edwards
+08ce4bef-bde3-42e9-a6f1-a773608efa78,Short-Garcia,2025-05-18,US→KE,standard,Whitney Dean
+803a4de9-59f1-4b4c-8d69-6716847da1ff,Reid-Poole,2025-01-15,EU→NG,enterprise,Whitney Dean
+486b3c5d-6910-42d4-a4b7-3135f51b8cd4,"Hernandez, Thompson and Boyd",2025-02-18,US→KE,standard,Donna Ward
+f8143274-44b2-434a-ae3a-5adf79fc83f1,"Nelson, Morton and Medina",2025-04-06,EU→NG,enterprise,Nicholas Simmons
+9ab8f15f-edc6-4ca2-a72c-f6774f5f4d5f,Marshall-Petersen,2025-01-24,US→TZ,premium,Teresa Reynolds
+3f95a8ac-78e0-4029-992c-e0407d494a01,"Adams, Christian and Rivas",2025-02-12,EU→KE,standard,Scott Miller
+4f35df2a-046a-4dba-ae0f-73e443fc66db,Ramirez Group,2025-01-21,EU→NG,enterprise,Teresa Reynolds
+a64eede8-0735-4d9d-8faf-799c9231e893,Christensen PLC,2025-03-11,EU→ZA,premium,Lisa Edwards
+5d601019-ab48-4b43-9627-480c5d34dc32,"Barnett, Rogers and Snyder",2025-03-26,US→NG,enterprise,James Hale
+7b776f70-b0f1-4773-97cc-ccbf8d020c09,White-Lewis,2025-01-19,EU→ZA,enterprise,Jacob Davis
+11fb49e2-c0c2-4bde-a34f-8c75079df4d7,Peterson-Beard,2025-01-06,EU→ZA,premium,Donna Ward
+159ae478-0240-4b74-928d-4cd9ed60658f,"Beard, Peters and Black",2025-01-02,EU→GH,standard,David Garcia
+7934fe20-bfb6-45de-82cf-99bb43747eef,Miller Ltd,2025-01-24,US→GH,standard,David Garcia
+62674ea0-340a-45a0-bab5-77ff3024a83f,Freeman-Chang,2025-02-14,US→TZ,standard,David Garcia
+a8a7fdc4-6164-4377-84d4-62e146fce28e,"Alvarez, Joseph and West",2025-04-09,US→GH,standard,Donna Ward
+02b3d735-542b-479e-bc69-41eb58a31e06,Davis and Sons,2025-02-22,US→NG,standard,James Hale
+774494f2-123d-4a74-9a9a-018caf39e5f1,Holt-Torres,2025-02-09,EU→NG,standard,James Hale
+32cb025d-77a4-40d0-88d6-d567c51ba45f,"Wood, Tran and Cooper",2025-03-13,EU→NG,enterprise,Teresa Reynolds
+e7ddff7f-c073-444e-bb8e-e585b99528e6,"Pierce, Bell and Chavez",2025-03-07,US→GH,standard,Jacob Davis
+9c65404f-b964-4c29-aed6-d1350fe47b01,King-Martinez,2025-02-05,US→GH,premium,Ann Henry
+9c233dcd-a566-4fbb-8aae-1fe4aae299db,Stewart Ltd,2025-01-10,US→TZ,standard,Whitney Dean
+2d4febed-fa60-4b9f-8286-8146fed6453e,"Tapia, Vaughn and Lee",2025-03-18,US→KE,standard,David Garcia
+44b511a2-faaa-43d9-9b06-7e6b5b95a3c3,"Washington, Hardy and Bray",2025-02-20,EU→ZA,enterprise,Nicholas Simmons
+efcb15a7-e598-4475-935f-b0962bc8e941,"Carlson, Hooper and Wall",2025-01-12,EU→ZA,enterprise,Jacob Davis
+2f615a59-0d07-4089-b937-87b0b9d1f9ed,Perez-White,2025-02-25,US→GH,premium,Ann Henry
+58f3cf1c-5560-4607-a0ce-d0ef964726e2,Erickson and Sons,2025-01-26,US→KE,premium,Lisa Edwards
+5f956a17-c0b4-416c-b078-22f3cfcec27b,Williams-Brown,2025-04-08,EU→ZA,standard,Lisa Edwards
+5889b5ed-bba2-435c-a428-a7b794770fa7,Terry-Martinez,2025-01-22,EU→NG,standard,James Hale
+56aa33f8-52e0-4400-8543-0a0bc6dd0c49,Garcia-Smith,2025-03-21,US→NG,enterprise,Lisa Edwards
+bef75ca3-785a-412b-9139-e144ff77db46,Harrison-Alexander,2025-04-16,US→NG,premium,Scott Miller
+ce97152c-2c3e-42f3-8068-17cf43cd70e2,Sheppard LLC,2025-02-02,US→KE,premium,Lisa Edwards
+f959e497-493b-43a4-b51a-9a6a0db66fe2,Wilson-Jones,2025-02-14,EU→GH,premium,Ann Henry
+c6e7d821-7d18-4e6d-95b2-9c71b0189e28,Jones-Soto,2025-03-02,EU→NG,standard,Nicholas Simmons
+c83b1c80-105c-4245-bf80-9ed1270f8fda,Hernandez PLC,2025-02-22,US→TZ,premium,Lisa Edwards
+2a9282dc-6a8a-4762-b973-08331b37f309,Miller-Wright,2025-01-10,EU→KE,premium,Jacob Davis
+6598e585-4d4b-4f11-b2a9-9e878a69e88c,"Duran, Obrien and Gibbs",2025-02-02,EU→GH,enterprise,Lisa Edwards
+2ef253a7-d4ed-4eac-85e2-4d1173074c91,Rowe Group,2025-03-27,US→KE,standard,Nicholas Simmons
+ea41d754-1def-4655-bb40-0dfc3b3a3079,Kerr-Evans,2025-02-05,EU→ZA,enterprise,Ann Henry
+aa522e3b-2310-437b-9684-f50040ce9ea6,"Branch, Torres and Oliver",2025-04-16,EU→NG,standard,Donna Ward
+6566997e-8d10-43b6-bbad-47efeb69ed30,"Choi, Garcia and Farmer",2025-03-25,US→KE,standard,Nicholas Simmons
+8da12f75-7d77-47c6-8c42-4355ba7d2cf6,"Clark, Guerrero and Moore",2025-02-07,EU→NG,premium,Ann Henry
+e517cb6c-9ed1-4d5c-87b3-30543e58edf3,Arnold and Sons,2025-01-31,US→NG,premium,James Hale
+d1e47c52-ca44-4028-b48b-0b13c6702292,Ortiz Ltd,2025-01-17,US→NG,standard,Lisa Edwards
+55f5b745-2ddc-4913-9c7f-102a51af896b,"Harrison, Johnson and Roberts",2025-01-17,EU→KE,standard,Donna Ward
+c9ee928f-cc38-4a6f-b562-53be068d5c74,Warner-Gibson,2025-02-05,US→TZ,enterprise,Jacob Davis
+e38a14ba-a4b2-487b-b5be-08fcb9783b62,"Hall, Baker and Moody",2025-01-25,EU→ZA,standard,Teresa Reynolds
+1ff176e0-e221-4c32-bd9d-edc824564e2e,"Guerrero, Peck and Coleman",2025-02-08,US→KE,premium,Jacob Davis
+3778110f-f802-4afa-9f89-464dc949d9ed,"Walker, Hernandez and Baker",2025-03-21,EU→ZA,premium,Whitney Dean
+1fc0e663-81c0-4d0d-9e79-eecd361bcd44,Jones and Sons,2025-02-22,EU→ZA,standard,James Hale
+6e7e9f48-ca50-4240-8c75-cd1bbb3fb2fa,Larson-Holloway,2025-03-15,EU→NG,premium,Lisa Edwards
+09437ed1-d61f-47c8-a44f-d17141238e07,Gonzales-Harrison,2025-02-07,US→KE,premium,Teresa Reynolds
+d1e213a4-a0e5-4db3-825d-bef2480dd3a4,Lyons-Bender,2025-02-23,US→TZ,enterprise,David Garcia
+383a6ea7-00c0-4bdd-9df4-63a66f089606,"Fernandez, Kim and George",2025-02-04,US→NG,standard,Teresa Reynolds
+efe778db-d91b-493c-a1e4-90fb17585f69,Navarro-Munoz,2025-02-07,US→TZ,premium,Whitney Dean
+8d91d675-98b5-4375-98fc-fbc0d03d3e01,Davis Ltd,2025-04-23,US→KE,standard,Scott Miller
+e9f7e817-233a-4c75-9305-4620530e91a2,"Matthews, Smith and Hubbard",2025-01-29,US→NG,standard,Teresa Reynolds
+332eb07d-214d-444a-8de8-70ea9ec46ca4,Johnston-Hines,2025-02-27,US→GH,premium,Donna Ward
+c14e9f79-2434-465b-b2de-8864a65e6d2d,Ruiz Ltd,2025-01-22,EU→KE,standard,Donna Ward
+60f00667-bf0a-424b-97c6-b6ba0c4025b2,Moon-White,2025-04-21,US→NG,standard,Lisa Edwards
+cde45a38-ba9b-4a0c-b38d-b855af9b0962,"Graham, Olsen and Costa",2025-01-21,EU→GH,premium,Donna Ward
+2c3cab72-de2a-47ad-9c9f-1f190515bf6f,Bailey-Cook,2025-01-22,US→TZ,standard,Teresa Reynolds
+776dcc94-77e7-419b-9da0-8afe5a5aab09,"Garcia, Martin and Jenkins",2025-03-28,EU→KE,standard,Lisa Edwards
+c8cd15d0-7a76-4e84-868f-6070316fde53,Roberts-Landry,2025-03-03,EU→GH,enterprise,Whitney Dean
+05b3ae2e-323e-4921-b9e1-4e7e69427acb,"Johnson, Miller and King",2025-02-06,US→TZ,enterprise,Jacob Davis
+f260a8f2-0696-4950-bd4e-925c6c871b0a,Cordova Group,2025-03-09,US→NG,standard,Nicholas Simmons
+99309007-f374-4e9c-9b3f-55936282e09f,"Bryan, Smith and Booth",2025-02-11,EU→GH,standard,Scott Miller
+8ff71350-6be4-4cfa-aceb-a3cea8520afe,Gutierrez-Lopez,2025-01-30,EU→NG,standard,Nicholas Simmons
+9cab5bd8-b5af-46b1-8475-62cbcc60a566,Dean-Jimenez,2025-02-04,US→KE,enterprise,Scott Miller
+b088dd45-125d-4245-9186-eea9e03c254c,Wolf-Harris,2025-04-12,US→KE,enterprise,Teresa Reynolds
+a2fceb80-df76-44c8-96bb-c86b49bcd393,"Anderson, Roberts and Gilmore",2025-03-20,US→TZ,enterprise,Donna Ward
+336d0023-79a3-411f-8c21-d6c34f4aedb2,Martinez-Dudley,2025-02-28,EU→ZA,standard,Teresa Reynolds
+f7ef651f-f8c0-432f-b8e3-84ec0d3c4c14,"Lloyd, Mckinney and Collins",2025-02-17,US→KE,standard,Jacob Davis
+36faf51b-6224-4bd4-b3e9-189e4437a852,Tran Inc,2025-02-01,US→GH,premium,Ann Henry
+efba1fa7-7fa6-4c06-a810-4ddd3c29bdce,Gay Inc,2025-02-01,US→NG,premium,Scott Miller
+a6965cd3-5a5e-430c-ae89-347b72516175,Valentine-Holland,2025-03-17,EU→NG,premium,Ann Henry
+020a3dd4-cb5b-4aa7-bab0-7924a8cc9003,Jimenez Ltd,2025-01-13,EU→NG,enterprise,David Garcia
+7f9e207a-0d0b-4e6c-8ba0-e7b1392ac80a,Hicks-Hill,2025-01-08,EU→ZA,premium,Lisa Edwards
+647f1420-190a-4674-b09a-7dcb60b11c66,Baird-Sanchez,2025-03-08,US→NG,standard,Donna Ward
+5204ec3b-0580-4b19-884d-61d19a5622de,"Thomas, Lee and Greene",2025-01-27,US→TZ,premium,David Garcia
+4323e059-206d-4a40-8a2d-c9d84d35d5e5,"Suarez, Shields and Hill",2025-03-27,US→KE,standard,James Hale
+05a20640-3a07-453a-9002-0fa790535a67,Morgan-French,2025-03-22,EU→NG,premium,Lisa Edwards
+915135a5-1908-40a8-8ccd-bdbc8c711a0d,Hoover-Campbell,2025-02-16,US→KE,enterprise,Jacob Davis
+ab89450f-3764-419a-b8ec-d30e1334c395,Monroe-Carpenter,2025-03-22,US→NG,standard,Whitney Dean
+0b1a3dc0-4a8c-442d-8ab7-8277ec4c82d5,"Burns, Hernandez and Ryan",2025-03-24,EU→NG,standard,Teresa Reynolds
+6ce5bcd3-b1b6-4f6e-8de0-aafa9e726671,Cook-Hines,2025-04-06,US→TZ,standard,Scott Miller
+25a0de8b-fa76-4d4b-b0cb-66e21f1cf824,Gibson-Morris,2025-01-30,EU→NG,premium,Whitney Dean
+f3bf0131-c3bb-4006-a14e-3f53d6e77487,Pollard and Sons,2025-01-06,US→NG,standard,David Garcia
+b682bfab-caf7-4742-a41c-afd584e1dc50,"Reyes, Chase and Jenkins",2025-01-01,EU→KE,premium,Ann Henry
+97d75eb8-2581-4fde-9889-b63935216376,Garner-Thornton,2025-03-22,EU→NG,premium,Donna Ward
+76e39903-e327-4419-b83d-b972827bc760,Hughes-Alvarado,2025-02-12,US→KE,standard,Teresa Reynolds
+0da64ba9-a0dd-4c07-9ed0-401de6bd4525,"Pollard, Simpson and Johnson",2025-01-16,US→KE,premium,Lisa Edwards
+f1ba481b-1430-4163-925c-f242a9701707,"Sanford, Rivera and Garcia",2025-02-18,EU→GH,standard,Teresa Reynolds
+c18f4077-71ae-4623-a178-eda22cbe56a0,Garcia-Lozano,2025-02-09,US→KE,standard,Teresa Reynolds
+f5f15113-75e5-441a-baee-5b0148678d32,Bowen Group,2025-02-14,EU→ZA,enterprise,Teresa Reynolds
+8c3dd269-c0d6-409f-bf56-2382ad6bbb74,"Booker, Jones and Harrington",2025-02-08,US→KE,premium,Donna Ward
+fb57dd5f-5e66-48d3-9805-ab0e56a4af58,Morgan-Schwartz,2025-03-13,US→KE,standard,David Garcia
+209def09-bee5-4b4a-9f51-f16d6afbb92d,"Miller, Murphy and Craig",2025-01-18,EU→GH,standard,Lisa Edwards
+7b8a9d01-d63c-4a24-bd81-421cb5d5451b,"James, Stewart and Higgins",2025-02-10,US→KE,standard,Jacob Davis
+9f32245a-49f0-4620-8099-bf5b43602b34,Brennan-Johnson,2025-01-27,US→TZ,standard,Ann Henry
+d61aff71-04f5-49c1-a9ae-ccf23a693549,Young Ltd,2025-03-05,EU→GH,premium,James Hale
+c0bf293d-705b-4752-90f4-dc20cda8b9c3,Bright-Francis,2025-01-24,EU→KE,premium,Jacob Davis
+f404ac94-ac5d-40d3-af02-bce70fa8a4c4,Good-Hodges,2025-01-14,EU→GH,standard,Ann Henry
+fc9f2dff-24f8-47d7-8b95-37c22746a3c0,"Brennan, Wallace and Benson",2025-02-26,US→KE,premium,Scott Miller
+2a542459-2377-4cd4-80bd-3ce332d0e977,Williams Inc,2025-02-22,US→KE,premium,Jacob Davis
+27a66480-f24c-448c-be95-e2557d18c597,Howard-Jordan,2025-01-09,EU→KE,standard,Jacob Davis
+dbb6d277-1500-42c1-b69f-51bb3a46ed20,Schmidt PLC,2025-03-28,EU→NG,standard,Whitney Dean
+7f6fe0af-8025-4e3c-97ea-ba51aa47eebe,"Sparks, Jackson and Miller",2025-02-24,EU→KE,standard,Ann Henry
+e859b423-ddf3-4444-a1ac-649657482dc1,Harvey-Allen,2025-02-02,US→KE,enterprise,Whitney Dean
+daa2777d-2806-4758-a692-12a7913e9c51,"Thomas, Murray and King",2025-01-04,EU→GH,enterprise,Scott Miller
+bed9c7e5-15b0-4f75-9829-a91f92e04803,Estrada-Nolan,2025-03-17,EU→NG,premium,Whitney Dean
+a6f6daf2-f859-4e1f-908e-44ce056631cc,Santana-Byrd,2025-02-22,US→KE,premium,James Hale
+4962422d-fbc3-4501-93b7-d7478217bda1,Jones LLC,2025-03-05,US→KE,premium,Teresa Reynolds
+b4b8b072-3f2a-475e-9793-2f7568a5e683,"Evans, Hayden and Vaughn",2025-02-23,EU→KE,standard,Jacob Davis
+8834fd95-60f3-4a98-b10e-fdd2821ef7f8,Bruce-Gonzalez,2025-01-07,EU→ZA,standard,James Hale
+b0e9482e-329d-4c08-9043-0a81b3969457,Castaneda-Rodriguez,2025-02-04,US→KE,standard,James Hale
+21852c2e-029b-406e-b698-6868646cbff5,Armstrong-Andrews,2025-03-17,US→KE,enterprise,Nicholas Simmons
+17445e6b-4d0c-4b75-9d29-953693e5bf49,"Phillips, Spence and Barrett",2025-01-10,US→GH,premium,David Garcia
+633f382d-bc06-4e62-b9e3-014bb51cb390,Smith-Grimes,2025-02-08,US→GH,enterprise,Teresa Reynolds
+0ec4cb6e-81ee-40e7-95cb-7ce765e1f4f3,"Beltran, Lozano and Mcgee",2025-01-16,US→GH,enterprise,David Garcia
+77f312bd-7777-40ff-aafc-fc4e5780b203,Parsons-Hall,2025-03-12,US→GH,standard,Jacob Davis
+ae816c97-31a1-4443-8dab-1e78635d7777,Robinson-Lee,2025-02-11,EU→GH,standard,James Hale
+f4d3d407-0113-4f69-b0d0-61f674dc3da1,Byrd-Le,2025-03-10,US→TZ,standard,Scott Miller
+f05b23cf-4866-4549-b1a6-7c7b10f54b9b,"Becker, Taylor and Davis",2025-03-06,EU→NG,premium,James Hale
+d172fd38-e402-48ac-af90-e2a9662819e6,"Lucas, Parker and Alexander",2025-04-19,US→KE,enterprise,Lisa Edwards
+da6fe8c6-84c8-44d2-8283-41fa4f473c82,"Diaz, Anderson and Browning",2025-04-15,EU→KE,standard,Nicholas Simmons
+010bcdda-ef87-49d6-aa1d-615081f277e4,Burgess-Thompson,2025-01-12,US→TZ,premium,Lisa Edwards
+aa38cde9-27ab-45f3-bee8-f61e2f2e7a31,Buchanan LLC,2025-03-02,US→TZ,standard,Lisa Edwards
+49b322bf-c15b-441b-80bd-946a1b2bb5d8,"Shaw, Nelson and Martin",2025-01-28,US→KE,enterprise,David Garcia
+b710e770-a0e2-4d92-a852-aeda49bd8229,Coffey-Phillips,2025-02-19,EU→NG,enterprise,Whitney Dean
+195cb262-56df-4a2c-b184-6fca22fdcaaa,Brock-Mcdonald,2025-01-15,US→KE,enterprise,Donna Ward
+338c69fe-5a68-4c9b-9fb5-c7ec66e9ad30,Taylor and Sons,2025-01-31,EU→ZA,premium,Ann Henry
+3b9d9701-d641-43a3-8cf3-7b7b3eb9f4cd,"Ramsey, Whitney and Coffey",2025-02-08,EU→ZA,enterprise,Teresa Reynolds
+8466942c-4f91-4cb7-a2cb-3c978a609b51,"Diaz, Gibbs and Smith",2025-01-15,EU→NG,standard,Ann Henry
+10616201-169d-4698-8069-e58511aaec2a,"Martinez, Richardson and Curry",2025-04-01,US→GH,premium,Lisa Edwards
+f8a5bb28-872c-437e-a703-d0c4c9a5046e,Richards-Carson,2025-01-25,US→GH,standard,Nicholas Simmons
+4e910ed3-23da-47b6-839c-a545168299f6,Rodriguez-Hall,2025-01-28,US→KE,enterprise,David Garcia
+60992701-a0c3-4bbd-94d7-6c7c8039c5e1,Harvey PLC,2025-01-06,EU→KE,premium,Scott Miller
+16dcac12-6ce3-479b-ae88-5995c1b0399a,Herman-Walker,2025-02-25,US→TZ,enterprise,Jacob Davis
+77d5fd8a-996b-4512-b105-c20b96c31c9d,Reid Group,2025-03-04,US→GH,premium,Jacob Davis
+d1bde802-821d-4649-8c09-cb2529523196,"Turner, Ortiz and Taylor",2025-01-04,EU→NG,standard,Lisa Edwards
+41d4983d-609a-4ee2-b2d1-b48c4578c011,Torres Group,2025-02-17,EU→NG,premium,David Garcia
+cf2c4870-7ad6-419a-8581-936bd1c7c4cd,Davis PLC,2025-03-11,EU→NG,standard,Teresa Reynolds
+4918e6d7-d216-467a-936d-7acc77ce6b4e,Price LLC,2025-02-23,US→TZ,enterprise,Teresa Reynolds
+47aaf9e2-b6b4-44f2-816c-77923f7dae7a,"Avery, Horton and Fernandez",2025-01-10,EU→GH,enterprise,Lisa Edwards
+47259ed6-994a-4ee1-8c51-b05cba3f2a50,"Newton, Moore and Perry",2025-01-13,US→KE,standard,David Garcia
+7370a1f6-0801-4158-8a86-64328c226fc7,Bass PLC,2025-02-05,US→KE,premium,David Garcia
+e1dbeb53-2372-4133-9701-e3c387c9cde2,Crosby-Ramirez,2025-01-27,US→TZ,standard,Teresa Reynolds
+570c73ac-c4e3-4cb6-8a7a-74dc06345afd,"Wood, Ramos and Sampson",2025-02-22,EU→KE,standard,Scott Miller
+487e959a-a8ea-4d0e-a4b6-e0e45db3c11e,Garcia-Jennings,2025-03-25,US→KE,premium,Scott Miller
+a68b1744-2ed3-476b-a365-ebabe4cfb70d,"Winters, Newman and Brown",2025-03-19,EU→ZA,standard,David Garcia
+41d1e1d3-e51a-4e78-a927-8ac9912dc063,Lopez-Martinez,2025-02-14,EU→NG,standard,Nicholas Simmons
+566c53e4-5b16-40aa-be6e-5453eb0c27fa,Davis-Lewis,2025-01-28,US→NG,standard,James Hale
+9e1cfcc1-d567-4700-9eb9-5c2ef234159c,"Harper, Smith and Buchanan",2025-04-14,EU→GH,standard,Ann Henry
+c2f90297-9e2f-427a-97c0-c5a1a0dcb680,Zhang PLC,2025-04-03,EU→NG,enterprise,David Garcia
+36b34eef-2737-4482-afeb-1254b106f119,Jones PLC,2025-02-25,EU→ZA,enterprise,Jacob Davis
+d1e83e0e-da56-4ccb-ba69-46e41ea8678d,Willis and Sons,2025-02-19,US→KE,standard,Lisa Edwards
+acd03983-af10-4d52-ae8f-86f476c3fba9,Schroeder-Kramer,2025-01-16,EU→NG,premium,David Garcia
+f0ed64f3-5cad-4b70-ba39-2d489be34c83,"Smith, Garrison and Thomas",2025-03-23,EU→NG,standard,Scott Miller
+d16adbed-fdf1-4b0c-b78f-9bb4682a6bf3,Fernandez and Sons,2025-04-18,EU→NG,enterprise,Donna Ward
+866b8b65-4193-4a6b-a9de-6b2808c60b14,Guerrero Inc,2025-01-17,EU→ZA,premium,Nicholas Simmons
+04be8aba-cb05-401a-9e82-918b944c7d0e,Smith and Sons,2025-01-21,EU→KE,enterprise,Ann Henry
+d9cb0ff2-4e39-4a0c-af19-5873142a5bca,"Morris, Thompson and Williams",2025-01-25,EU→ZA,standard,Scott Miller
+23c7998a-55c8-4460-bdfc-60de799b4c3e,"Fisher, Wilson and Brown",2025-01-31,US→KE,enterprise,Donna Ward
+8ed533f6-fa86-4d8e-bab4-2e909e5a4aa4,Strickland-Palmer,2025-02-16,US→KE,standard,Donna Ward
+41477ead-c193-43bb-8099-d0c509ba2aec,Hayes and Sons,2025-02-12,US→TZ,enterprise,Donna Ward
+7daaae84-1052-4a17-9de3-9a5c84bf4cab,"Williams, Logan and Camacho",2025-01-15,US→NG,standard,Teresa Reynolds
+8736108e-6a71-45b8-ae64-cab2b938b6e3,"Turner, Schneider and Johnson",2025-04-21,US→KE,standard,Whitney Dean
+d94d1d01-5293-44d9-8666-1e95300e4de1,Boone-Simmons,2025-01-21,EU→ZA,standard,Nicholas Simmons
+8f00fa1f-b4bd-40e1-8f59-6467452f5067,Henry Group,2025-02-14,US→KE,premium,James Hale
+805e7d0c-bbba-4334-9437-7dd3f90be639,Lam LLC,2025-01-26,US→KE,standard,Scott Miller
+bf0e272f-3fdd-46b6-bd64-72a062f4cdec,"Hernandez, Martinez and Weber",2025-04-04,US→KE,premium,Nicholas Simmons
+acfb4cab-3ee6-48d8-a247-a85f58a24b3a,"Kelley, Nguyen and Vang",2025-01-31,US→GH,premium,Whitney Dean
+ef102b34-59e5-467c-a7ef-5190b8f918c1,"Phillips, Wagner and Jordan",2025-02-21,EU→NG,standard,Teresa Reynolds
+7b52155a-9974-4372-96e6-a567cb5e916e,"Wilson, Pena and Rich",2025-04-24,US→TZ,premium,Ann Henry
+4a9a562e-c7d5-47de-9228-a9a0ad6af7d0,"Le, Lewis and Hayes",2025-02-06,EU→ZA,standard,James Hale
+6e8b226c-8743-4f68-8f65-e91cd523f3b4,Gutierrez Group,2025-02-27,US→KE,premium,Ann Henry
+065c0a36-2600-46b9-b71c-114cd671a4bb,Perry-Davis,2025-01-23,US→KE,standard,David Garcia
+4a9adfa0-29df-4d04-8752-f373c7056cd9,Edwards-Scott,2025-02-13,EU→NG,enterprise,Nicholas Simmons
+5c95a12e-5b30-46b0-b7b6-415418842acd,Mcdaniel Group,2025-03-10,US→GH,premium,Lisa Edwards
+7a662b13-5913-446c-b861-48f55dcdbc81,Davis Inc,2025-01-16,EU→NG,premium,Jacob Davis
+b7877cb7-59aa-4ca4-989c-25df51218093,Reynolds Ltd,2025-02-06,US→TZ,premium,David Garcia
+78084365-0ab4-4694-b158-c9e08d2e4b91,"Watson, Anderson and Brown",2025-02-28,EU→NG,premium,David Garcia
+1107d8d7-8430-4c30-8b02-a908a4bb5c6d,"Hoffman, Santiago and Jenkins",2025-01-07,EU→NG,standard,Ann Henry
+52f5e623-e487-44b9-aeab-b88e3fe60c78,"Pugh, Henderson and Moon",2025-03-09,US→GH,standard,Donna Ward
+5ae48a7e-ce64-4d1f-9efd-e88403f6e491,Schmitt PLC,2025-02-24,US→KE,premium,Nicholas Simmons
+23a00082-2027-4292-84df-01059cdf428b,Bell-Lane,2025-01-30,EU→GH,standard,James Hale
+cb07b478-6945-4212-ac67-41ea70389fd8,Moore Group,2025-02-18,US→KE,standard,Donna Ward
+0e04c05d-7393-4cf2-8d2d-8c1ce89e56ee,Boone LLC,2025-04-24,EU→GH,premium,Whitney Dean
+03ecfa32-661c-4fbf-9d22-b6e4e651d10c,"Richardson, Farmer and Andrews",2025-01-12,US→TZ,premium,Donna Ward
+6da514c1-86da-4fc4-a485-017ad0a80190,Bruce-Villegas,2025-02-16,EU→NG,standard,James Hale
+3d45e5ed-5e01-4c77-b5b0-29c98a1e83f7,"Austin, Day and Johnson",2025-04-03,US→GH,standard,Nicholas Simmons
+8377cd81-9af9-4eec-99da-e32414e87d61,"Gallegos, Adams and White",2025-01-24,US→KE,standard,Nicholas Simmons
+dc8fd3f5-e403-430b-8e7b-a38f08f94860,"Farmer, Dorsey and Bell",2025-02-04,US→GH,standard,Jacob Davis
+35b1d1d9-567f-4bea-9a02-11fa43f54808,Kane PLC,2025-03-26,US→GH,standard,Teresa Reynolds
+052928f3-49ad-433e-9f4b-8ccd26b461d2,"Morales, Thomas and Schultz",2025-02-15,US→KE,standard,James Hale
+ac4116ec-0fa4-4ca6-8a00-bb905e69dedf,Davis PLC,2025-01-26,US→GH,standard,Lisa Edwards
+45842d99-829d-439c-8261-61d0614e24f2,Bennett Group,2025-01-16,US→NG,enterprise,Teresa Reynolds
+009c959e-3875-4be3-82f1-aa9cd04362ea,Moore-Collins,2025-03-18,EU→ZA,premium,Ann Henry
+90ce26bf-219e-4813-a498-113c0a974f35,Frank-Bradley,2025-05-02,EU→NG,enterprise,Nicholas Simmons
+e83c1099-a47e-4edc-bc23-23d8f817e0a8,Ware and Sons,2025-02-23,EU→NG,premium,Nicholas Simmons
+15c7ecef-33e9-405d-afd9-cd663cb1a2e6,Webster Inc,2025-03-15,US→KE,standard,Teresa Reynolds
+c69f4293-ba7e-4c3d-bb10-82b94dc7a426,"Miller, Ramos and Coleman",2025-01-31,US→KE,premium,Ann Henry
+2cbe0607-be38-492e-91d0-efd86887e26d,"Ramos, Nelson and Fischer",2025-01-18,US→GH,standard,Teresa Reynolds
+600d0dce-d857-4b7e-b4d8-e9f83b0bafe2,Reed Inc,2025-01-13,US→KE,standard,David Garcia
+09c7262a-22fb-41bd-817c-e68a2cae5481,Gregory-Watkins,2025-03-07,EU→NG,standard,Ann Henry
+387ec670-389e-45e9-a9dc-d71a3ec66f19,"Estrada, Williams and Foster",2025-04-04,EU→NG,premium,David Garcia
+044e29bd-e65a-4a6e-9f6f-5b8dab99d119,"Brown, Harris and Dougherty",2025-02-07,EU→NG,premium,Donna Ward
+61772bad-fc9d-4d2b-aa7d-e570ccd8ff20,Duran LLC,2025-03-14,US→TZ,standard,Jacob Davis
+5959d0b9-ab87-47a3-bf1e-6ffb86349f22,Wilson-Jimenez,2025-02-15,EU→NG,standard,Whitney Dean
+b4ae8c5f-a2ca-40cf-9414-ed110794b56b,Thompson-James,2025-03-09,US→KE,standard,David Garcia
+e1529152-c811-4b33-99b8-d010d15aed53,"Hall, Hansen and Barnett",2025-02-04,US→GH,standard,Jacob Davis
+fbbd7fb8-55df-4436-b597-d3d9508f4f63,Jones-Hensley,2025-01-04,US→NG,enterprise,Teresa Reynolds
+6b2e2e61-ea02-4015-9cc6-d9266b9bfd81,Graham Group,2025-01-25,EU→NG,premium,Whitney Dean
+6b6773c9-1c39-4e50-a685-e233efab422e,Atkins PLC,2025-01-29,EU→NG,standard,Whitney Dean
+1d6cde63-0863-467d-902c-ca240793d2c8,Berry-Mckinney,2025-02-13,EU→NG,standard,Whitney Dean
+e0c1d5d9-ba59-4982-9a7b-bf27029b5d8a,Roberts-Sullivan,2025-03-04,EU→ZA,premium,David Garcia
+90e7cd5f-1dd1-44ce-97c0-b76c9864b188,Jackson-Meza,2025-01-10,US→KE,premium,Lisa Edwards
+8d7eb82b-2840-457d-a83a-3906ff80d514,Collier-Gillespie,2025-01-15,US→GH,standard,Ann Henry
+db75012a-971e-465b-9325-b5169d525fcc,Kim Inc,2025-02-10,US→TZ,premium,Lisa Edwards
+fb78be3f-34a0-4f73-b242-db4329d7237c,Graham Group,2025-04-12,US→TZ,premium,Ann Henry
+e857e6bb-82d8-4cc1-8b7c-803940e3224a,"Miller, Harrell and Reese",2025-02-28,US→TZ,premium,Ann Henry
+8d1642c3-3d96-4175-904a-3df9e3cafc2b,Cook and Sons,2025-01-15,EU→NG,standard,Teresa Reynolds
+3bb0a0f7-56f2-4657-a6e6-9718e4a530be,Dixon Inc,2025-01-11,US→KE,standard,David Garcia
+568d3218-ce56-40ee-b58c-044819570c97,"Hicks, Bullock and Bailey",2025-02-06,US→GH,standard,Donna Ward
+bb1549c4-ed63-4433-8ab7-fd6d9e5bff34,"Mullen, Brewer and Hernandez",2025-02-07,EU→KE,standard,Ann Henry
+372ba78d-a2be-4b97-9b74-8061ce8795ff,Thomas and Sons,2025-03-27,US→KE,standard,Scott Miller
+66293241-18f7-451b-9886-bd94f8b54c03,Morrison Ltd,2025-01-16,US→KE,premium,Lisa Edwards
+f6752216-83c7-4fc2-8df8-de02e5f509dd,Thompson Ltd,2025-03-02,US→GH,standard,James Hale
+5d0354c0-1193-497b-b2cd-671e2821b84f,Marshall-Elliott,2025-01-13,EU→NG,standard,Donna Ward
+e9954ef7-a93c-44fb-bc2c-78c7588b59d5,"Cole, Glass and Cunningham",2025-04-07,US→KE,premium,David Garcia
+f7e89d96-fd28-492a-9c57-60a3dcd2762c,"Downs, Morris and Maddox",2025-03-26,EU→ZA,standard,Scott Miller
+d6ada93d-2a29-4b93-a76c-5df86398dce2,Hernandez-Jones,2025-03-23,EU→NG,premium,Ann Henry
+9902ab3c-59ee-4ba3-97f1-6ba26426abaa,Welch-Hogan,2025-03-23,EU→ZA,standard,James Hale
+2961b994-feca-46e0-b141-ff45b257a912,"Brown, Romero and Collins",2025-02-03,US→GH,standard,Ann Henry
+90c44200-fe3d-4f40-8b25-3a551e1feb28,Johnson-Wood,2025-04-14,US→TZ,premium,Teresa Reynolds
+31b44ce3-a44a-4a17-8579-37eba247b4aa,Jones-Lin,2025-02-08,EU→ZA,standard,Scott Miller
+607447f3-951a-483f-9752-34f61261a4e4,Gilbert PLC,2025-03-02,US→KE,premium,James Hale
+01a679cf-eee7-475c-8057-485a8eef6d24,Ford-Spencer,2025-04-15,US→GH,premium,Teresa Reynolds
+795ae70f-0b19-4a8b-9e3d-e87a8f486503,"Huang, Cole and Pacheco",2025-01-09,EU→GH,standard,David Garcia
+596ce0cd-0145-4554-bb5b-359299c2e2c3,"Lopez, Jacobs and Mason",2025-03-29,US→GH,standard,Whitney Dean
+d4fa0108-c99e-47af-96cb-89165bfdee4a,Hayes LLC,2025-03-04,US→KE,standard,Lisa Edwards
+1093f208-f170-40ae-8e86-a40fa5151666,"Miller, Lucas and Williams",2025-03-13,EU→GH,enterprise,Scott Miller
+ea556c89-a57f-4570-8540-f4bf71a1f1e2,"Kim, Gonzales and Mills",2025-01-22,US→GH,premium,Whitney Dean
+76e230ff-f5d6-459e-8dc8-0c7153404099,Cox LLC,2025-01-22,EU→NG,standard,Donna Ward
+03344699-d1dd-44ce-b01f-0c0911f13622,Ortiz-Morgan,2025-02-15,EU→NG,standard,Teresa Reynolds
+afb9b3d1-829d-4001-b8fd-6b35249e6ba8,"Williams, Mccoy and Cook",2025-02-13,US→TZ,premium,James Hale
+7aecc257-011b-4363-8bad-addf9dd52fd5,Davis-Gregory,2025-02-01,EU→KE,standard,Teresa Reynolds
+65ba76df-4594-4c24-b2bb-df2a0a5b53f8,King-York,2025-04-07,US→KE,premium,David Garcia
+d71cf7ca-84c0-4321-b75b-eacff6e39ae7,"Marks, Cook and Aguilar",2025-01-01,EU→ZA,premium,Nicholas Simmons
+7df6d94a-e747-415d-9c0b-e7024bcde9b7,Rangel LLC,2025-02-07,EU→NG,enterprise,Ann Henry
+1d53e0ed-b3f0-4b89-b301-0fa104afece9,"Hale, Myers and Larson",2025-01-11,US→NG,premium,Teresa Reynolds
+438ef692-edef-440f-8dcf-e08d0a093cac,Collins Group,2025-04-12,US→KE,enterprise,Whitney Dean
+2968f014-0026-4d33-afb5-1dd888d513a5,"Conner, Li and Santiago",2025-02-28,US→NG,enterprise,Donna Ward
+9c790709-b138-47f2-92ad-211ef8a6f300,"Osborn, Gaines and Davis",2025-02-03,EU→GH,premium,Nicholas Simmons
+753ecf41-247c-427b-9085-68a840e9106a,"Henderson, Cox and Cox",2025-01-17,US→KE,premium,David Garcia
+374d5f53-070d-4cd5-b2de-1cbeebc12acf,Bean LLC,2025-02-26,EU→NG,premium,Nicholas Simmons
+483c731c-51eb-4006-a360-52c981934e3f,Lee-Cooke,2025-01-13,US→TZ,premium,Teresa Reynolds
+54c5049c-9b37-46b2-9417-23450d2fef92,Jones Inc,2025-03-01,EU→KE,premium,Scott Miller
+f77ad9c4-c761-4d9b-b8ec-dc1449004382,"Wise, Conley and Stephenson",2025-04-19,US→KE,enterprise,Nicholas Simmons
+ce0d33e7-bbcd-4626-b244-30cc568bd61a,Stanley PLC,2025-04-13,US→GH,premium,James Hale
+3c91fc61-63ed-464c-b54a-0837b52bf40c,Harper and Sons,2025-01-21,EU→NG,standard,Whitney Dean
+14607194-fa82-4097-a0f4-35a3c0b02c8a,White Ltd,2025-04-11,EU→GH,standard,Teresa Reynolds
+99cbbcce-a38d-4b60-94aa-8b8b4980906c,"Lamb, Martin and Kim",2025-01-06,EU→GH,standard,Lisa Edwards
+a01bcc3d-b4ad-4aa6-a7f9-ee3a932ad864,Diaz-Ball,2025-02-06,US→KE,premium,Whitney Dean
+f12c7d20-4231-43be-ac4f-0e9677e3221e,Bishop-Goodwin,2025-01-22,US→KE,premium,Donna Ward
+d3e5f7ff-6129-433a-8902-98a1e94bc7ec,Young-Allen,2025-01-05,EU→KE,premium,David Garcia
+9194947f-a4ce-4496-bd1c-3a15abfd0d34,Mckee-Lee,2025-03-17,US→GH,premium,Scott Miller
+af29c9e0-c1e2-493f-8a78-9c7b2faa9521,"Valentine, Joyce and Murray",2025-03-28,EU→KE,standard,Scott Miller
+606b50a9-d59e-4f6d-9f07-e5a37ee666a7,Strickland-Shaw,2025-03-25,US→KE,standard,Teresa Reynolds
+44150d1b-fbef-4cf1-bfef-16ed3ba87f89,Burch-Montoya,2025-02-18,US→NG,standard,Ann Henry
+6f43ddcb-12f3-43de-b546-e1444907aaff,"Taylor, Wright and Davidson",2025-02-26,US→KE,standard,Nicholas Simmons
+284fa086-e379-4ad4-9e19-c2c4d21e3fb2,Spencer-Garcia,2025-04-25,US→KE,standard,Whitney Dean
+7cbeb28c-0709-4987-af4d-98983fef7baa,"Rosales, Mitchell and Hines",2025-02-07,EU→KE,premium,Ann Henry
+f80e7856-4d38-454b-b811-c36553a94e20,Cole-Palmer,2025-02-26,EU→KE,standard,Whitney Dean
+5a13b4b7-0e42-4de2-9d3b-c7fccce01f88,Davis-Lozano,2025-01-30,US→TZ,standard,James Hale
+4b81b425-616c-4e2d-9962-7cdb92b83ef6,Wilkerson-Arias,2025-03-29,EU→NG,premium,Jacob Davis
+4c805313-3007-4203-a24d-cef4771f403f,Brown-Shaw,2025-03-26,EU→GH,premium,Ann Henry
+30bb836b-9ee6-44a3-9bc9-e9cdf5f4072f,Hughes Inc,2025-02-28,EU→NG,standard,Lisa Edwards
+f00fdb6e-cc75-4108-8607-de13bee21b73,Walker-Flores,2025-02-18,EU→NG,standard,Jacob Davis
+91d35b24-6ec9-4cee-b1a8-716f83657e25,Combs Ltd,2025-02-22,EU→NG,premium,Lisa Edwards
+34f9b382-7a31-442a-a505-7a6f81642c8c,Moody-Taylor,2025-02-26,US→NG,standard,Jacob Davis
+0768dd7b-85aa-4e92-af1e-d583f4748dbd,Lowery-Kennedy,2025-01-09,EU→NG,standard,Ann Henry
+d7bca703-b5e3-418b-80c2-447890c96674,Blake Group,2025-02-27,EU→GH,standard,Lisa Edwards
+c4a827ac-c652-4bb4-b806-143dfcea673d,Gilbert-Bullock,2025-04-17,US→TZ,enterprise,Nicholas Simmons
+bc487303-50de-4dff-a3f8-8028f1124757,Scott and Sons,2025-01-24,US→GH,premium,Nicholas Simmons
+7ecdf84f-be50-4f4e-badc-91fa72fb341b,"Bentley, Lynch and Henderson",2025-02-25,EU→GH,premium,Jacob Davis
+15910c5f-1264-48dc-a97e-bd2174a6a2d9,Young-Martinez,2025-02-13,EU→KE,enterprise,Whitney Dean
+609b0778-cf53-40e3-a6a2-3a3c4aff0cf6,Barnes PLC,2025-02-04,US→NG,premium,James Hale
+100cb50f-5f79-43f7-864f-0b5495729a11,Brown-Copeland,2025-03-23,US→TZ,standard,Teresa Reynolds
+318b3968-99dd-4430-9fc4-7f423e7078bb,Carlson-Smith,2025-01-30,EU→ZA,standard,David Garcia
+041866ff-f5a6-462b-9a33-c0dd63078db0,"Andrews, Higgins and Carter",2025-03-17,US→TZ,standard,Scott Miller
+d727f147-fdfd-41d5-b0e5-583961f0bb3f,Mendez and Sons,2025-02-24,EU→KE,premium,Donna Ward
+29bdc55f-1cf2-43dd-9eff-31e17e6a9397,"Butler, Beck and Miller",2025-01-12,US→KE,enterprise,Whitney Dean
+f982aa4b-3f14-4d72-a633-d8cb8a7ea7c4,Jones-Fox,2025-01-29,EU→NG,enterprise,Scott Miller
+edc0a294-5466-4547-aa40-1521f3739761,"Hartman, Romero and Smith",2025-02-18,US→KE,standard,Nicholas Simmons
+e29e3539-0701-425b-8d57-cb419f98efac,Williams-Hughes,2025-01-28,US→KE,premium,Jacob Davis
+9f40dd46-b9cd-42d7-80e3-27279ef5c92f,King-Smith,2025-02-13,EU→KE,premium,Teresa Reynolds
+61ad2e3d-fef1-41d8-bdce-6573123ad86f,Cooper Ltd,2025-02-13,US→NG,premium,Nicholas Simmons
+0ced773f-48e0-4b46-8ecb-565303551d65,"Fuller, Ingram and Moss",2025-01-30,US→KE,standard,Scott Miller
+baa2f971-e3ab-402b-b175-08b688ae04d9,Anderson-Bell,2025-01-17,EU→NG,standard,Nicholas Simmons
+abe89582-48b7-479c-86ac-5c0ab7b65825,Li-Thompson,2025-03-05,EU→GH,standard,Teresa Reynolds
+28af8ac1-42a4-4e65-953f-a3dfe4b43763,"Marshall, Dominguez and Welch",2025-02-24,EU→NG,standard,Teresa Reynolds
+97a5ab80-a403-44e3-8bfe-d5a043c60399,Brown Group,2025-02-24,US→NG,standard,Teresa Reynolds
+02dc1ff6-863b-4952-8611-755ea5e9bf94,Carter Inc,2025-03-24,EU→KE,premium,Whitney Dean
+72631dba-ea48-46e7-8fcd-e23247935edb,Blackwell LLC,2025-01-03,US→KE,standard,Lisa Edwards
+fced9718-45cc-4fb9-a31c-ad617b523c06,Robertson-Hays,2025-02-07,US→TZ,standard,Whitney Dean
+af7c0e61-5e2d-4ae0-afce-ebe8e921d013,"Kennedy, Johnson and Lucas",2025-04-24,US→TZ,standard,Lisa Edwards
+31c45a9c-c391-4f46-bf9b-21cefdcf02b2,Kelly-Norman,2025-01-14,US→GH,standard,James Hale

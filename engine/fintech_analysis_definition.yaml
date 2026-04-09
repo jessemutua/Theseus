@@ -1,0 +1,232 @@
+# fintech_analysis_definition.yaml
+# Platform Asset — The Grammar of Intelligence for the Fintech Domain
+#
+# OWNERSHIP: Platform-owned. Lives inside the engine.
+# MUTABILITY: Never changes when a new client connects.
+#             Only payd_objects.yaml changes per client.
+# COLUMN NAMES: Match analytical_events exactly. No aliases.
+# STATUS: LOCKED 2026-04-08
+
+domain: "Fintech"
+description: "Canonical analysis grammar for remittance and B2B payments platforms"
+
+
+# =============================================================================
+# SECTION 1 — INTELLIGENCE PRIMITIVES
+# The "Verdict" Tier
+#
+# These are the computations that cannot be replicated by a 30-minute SQL query.
+# They are the reason this system is not a dashboard.
+#
+# IMPLEMENTATION NOTE:
+#   The logic field is plain-English intent — NOT a SQL template.
+#   SQL is assembled in objects.py _stitch_intelligence(), not here.
+#   This avoids fragile string substitution and keeps the YAML human-readable.
+#
+# PASS TYPES:
+#   single    — one query against analytical_events, aggregated per grain.
+#   two_pass  — requires a CTE. Pass 1 aggregates per grain+week.
+#               Pass 2 runs the intelligence function over that intermediate.
+#               objects.py detects pass_type: two_pass and wraps in CTE.
+# =============================================================================
+
+intelligence_primitives:
+
+  - name: "regularity_index"
+    description: >
+      Behavioral predictability of a user's transaction cadence.
+      Computed as 1 / (1 + CV) where CV = stddev(intervals) / avg(intervals).
+      Intervals are differences between consecutive user_day values per user,
+      derived via LAG(user_day) ordered by transaction_date.
+      Bounded [0, 1]. Higher = more predictable cadence.
+      Returns 0.0 when fewer than 2 transactions exist in the window.
+    input_required: "user_day"
+    pass_type: "two_pass"
+    applicable_to_concepts: ["User"]
+
+  - name: "trajectory_velocity"
+    description: >
+      Acceleration or deceleration of a metric between two tenure windows.
+      Computed as: SUM(input, current_window) / NULLIF(SUM(input, previous_window), 0).
+      Values > 1.0 = accelerating. Values < 1.0 = decelerating.
+      NULL when current_window has no data. NULLIF prevents divide-by-zero
+      when a user had no activity in the previous window.
+    input_required: "amount_usd"
+    pass_type: "single"
+    applicable_to_concepts: ["User", "Corridor"]
+
+  - name: "decay_signal"
+    description: >
+      Direction and magnitude of margin rate change between two time windows.
+      Computed as: AVG(true_net_margin / NULLIF(amount_usd, 0)) over recent_8w
+                   minus AVG(true_net_margin / NULLIF(amount_usd, 0)) over prior_8w.
+      Both windows anchored to MAX(transaction_date) in analytical_events —
+      NEVER to TODAY() or CURRENT_DATE.
+      Negative output = margin is decaying. Positive = improving.
+      NULL when either window has no completed transactions.
+    input_required: "true_net_margin"
+    input_secondary: "amount_usd"
+    pass_type: "single"
+    applicable_to_concepts: ["Corridor"]
+
+  - name: "trend_score"
+    description: >
+      Direction and strength of a metric's trend over weekly time steps per grain.
+      Computed as: CORR(row_number, weekly_aggregate) where row_number is the
+      chronological sequence of weeks and weekly_aggregate is the sum or count
+      of the input measure per grain + week_start.
+      Bounded [-1, 1]. Negative = declining trend. Positive = growing trend.
+      Requires two passes — objects.py wraps in a CTE automatically.
+      Pass 1: GROUP BY grain + week_start → named weekly aggregate column.
+              week_start MUST be in the GROUP BY or the CTE collapses to
+              one row per grain and trend has nothing to correlate over.
+      Pass 2: CORR(ROW_NUMBER() OVER (PARTITION BY grain ORDER BY week_start),
+                   weekly_aggregate_column) grouped by grain.
+              CORR input must reference the CTE alias, not the raw source field.
+      NULL when fewer than 3 weekly data points exist for a grain.
+    input_required: "transaction_id"
+    pass_type: "two_pass"
+    sql_note: >
+      DuckDB COUNT_DISTINCT does not exist. Use COUNT(DISTINCT col).
+      objects.py must render count_distinct aggregation type as
+      COUNT(DISTINCT {source}) not COUNT_DISTINCT({source}).
+    applicable_to_concepts: ["Client"]
+
+
+# =============================================================================
+# SECTION 2 — CONCEPTS AND ALLOWED OPERATIONS
+# The "Dictionary" Tier
+#
+# Defines what operations are valid on each measure for each concept.
+# Column names match analytical_events exactly.
+#
+# RULE 1: Every object must group by at least one dimension from its concept.
+# RULE 2: Every object must apply at least one intelligence primitive.
+#         An object using only aggregations is a reporting object and is
+#         rejected by objects.py at validation time.
+# RULE 3: status is excluded from all group_by operations. It is a filter
+#         field only. Grouping by completed/failed/pending produces
+#         meaningless comparisons.
+# =============================================================================
+
+concepts:
+
+  User:
+    description: "Individual remittance senders and B2B payroll recipients"
+    grain: "user_id"
+    dimensions:
+      - user_id
+      - corridor
+      # NOTE: week_start is intentionally excluded from User dimensions.
+      # User objects produce one row per user, not one row per user per week.
+      # Temporal decomposition is handled by the intelligence primitives
+      # via their internal window definitions.
+    measures:
+      - name: "amount_usd"
+        allowed_aggregations: [sum, avg, max]
+        allowed_intelligence: [trajectory_velocity]
+      - name: "user_day"
+        allowed_aggregations: [max]
+        allowed_intelligence: [regularity_index]
+        # max(user_day) gives tenure at the time of latest transaction —
+        # used as a supporting evidence field, not as input to regularity_index.
+        # regularity_index receives intervals derived from user_day via LAG.
+      - name: "transaction_id"
+        allowed_aggregations: [count]
+        allowed_intelligence: []
+        # count(transaction_id) is the only valid aggregation on this field.
+        # Intelligence primitives on transaction_id are not applicable for User.
+    quality_checks:
+      - "amount_usd > 0"
+      - "user_day >= 0"
+
+  Corridor:
+    description: "Transaction routes — e.g. EU→NG, US→KE"
+    grain: "corridor"
+    # GRAIN NOTE: corridor is the grain. week_start is NOT a dimension here.
+    # Corridor objects produce one row per corridor — a ranked list.
+    # The decay_signal primitive handles temporal comparison internally
+    # using its own 8-week window logic. week_start is never in the output.
+    dimensions:
+      - corridor
+    measures:
+      - name: "true_net_margin"
+        allowed_aggregations: [sum, avg]
+        allowed_intelligence: [decay_signal]
+      - name: "amount_usd"
+        allowed_aggregations: [sum]
+        allowed_intelligence: [trajectory_velocity]
+      - name: "transaction_id"
+        allowed_aggregations: [count]
+        allowed_intelligence: []
+    quality_checks:
+      - "amount_usd > 0"
+
+  Client:
+      description: "B2B agencies sending batch payroll transactions to freelancers"
+      grain: "b2b_client_id"
+      dimensions:
+        - b2b_client_id
+      measures:
+        - name: "transaction_id"
+          allowed_aggregations: [count]
+          allowed_intelligence: [trend_score]
+        - name: "amount_usd"
+          allowed_aggregations: [sum]
+          allowed_intelligence: [trend_score]
+        - name: "week_start"
+          allowed_aggregations: [count_distinct]
+          allowed_intelligence: []
+      quality_checks:
+        - "amount_usd > 0"
+
+
+# =============================================================================
+# SECTION 3 — GLOBAL QUALITY CHECKS
+# The "Moat" Tier
+#
+# Applied by objects.py after every compute() call, regardless of object type.
+# These checks run on the output DataFrame, not on the SQL.
+# =============================================================================
+
+global_quality_checks:
+
+  no_null_keys:
+    description: "Primary key columns must not contain NULL values"
+    applies_to: [user_id, b2b_client_id, corridor, transaction_id]
+
+  no_negative_financial_measures:
+    description: >
+      Core financial input measures must be non-negative.
+      true_net_margin is explicitly excluded — it can be negative and that
+      is a finding, not a data quality failure.
+    applies_to: [amount_usd, fee_usd, provider_cost]
+
+  referential_integrity:
+    description: "All foreign keys must resolve in analytical_events — no orphaned rows"
+    applies_to: [user_id, b2b_client_id]
+
+
+# =============================================================================
+# PHASE 2 EXTENSION NOTES
+# Recorded here so they are not forgotten.
+# =============================================================================
+
+# phase_2_extensions:
+#
+#   primitive_separation:
+#     note: >
+#       trend_score and regularity_index are truly domain-general.
+#       decay_signal and trajectory_velocity are domain-parameterizable —
+#       they describe patterns that exist across domains but need different
+#       input fields per domain. In Phase 2, move generic primitives to a
+#       platform-level primitives.yaml and keep domain-specific configurations
+#       in the domain definition file.
+#
+#   schema_inference:
+#     note: >
+#       Schema inference is an onboarding accelerator, not a runtime layer.
+#       It scans a client's raw database, identifies likely column matches
+#       to canonical concepts, and produces a draft mapping YAML for human review.
+#       The mapping file itself does not change in kind — only the process
+#       of drafting it becomes faster.
