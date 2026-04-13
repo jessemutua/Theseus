@@ -1,0 +1,80 @@
+# engine/payd_context.yaml
+# Client Asset — Payd business context for the planning layer.
+#
+# OWNERSHIP: Client-specific. Lives outside the engine core.
+# MUTABILITY: Written once during onboarding. Replaced per client.
+# PURPOSE: Injected into the planner system prompt at runtime.
+#          Gives the planner domain language without hardcoding it.
+
+client: "Payd"
+description: >
+  Kenyan remittance and B2B payments platform operating three revenue
+  streams — transaction fees, FX margins, and yield on float liquidity.
+  Payd moves money across East and West African corridors for individual
+  senders and B2B agency clients.
+
+data_coverage: "January–June 2025"
+
+terminology:
+  margin: >
+    Refers to true_net_margin — transaction fee plus FX margin minus
+    provider cost. Can be negative — that is a finding, not a data error.
+    When margin_usd is negative for a corridor, that corridor is actively
+    losing money on every transaction. This is more urgent than a corridor
+    where margin_decay_velocity is slightly negative but margin_usd is positive.
+
+  corridor: >
+    An origin-to-destination pair (e.g. EU→NG, US→KE). Represents a
+    remittance route between two countries.
+
+  b2b_client: >
+    An agency that sends batch payments on behalf of multiple end users.
+    Identified by b2b_client_id. Activity is measured in weekly batch counts.
+
+  early_user: >
+    A user in their first 30 days on the platform (user_day <= 30).
+    This is the predictive window for LTV classification.
+
+  high_ltv_user: >
+    A user whose early behavioral signals — regularity and growth velocity —
+    match the pattern of established users with 90+ days of activity.
+
+  credit_ready: >
+    A user is credit-ready if their regularity_score exceeds the
+    reference_regularity_score benchmark in the HighValueUser object.
+    Use the HighValueUser object with signal_check on regularity_score,
+    direction above, threshold equal to the reference_regularity_score
+    value (approximately 0.42). Credit-readiness is determined by
+    behavioral regularity and growth trajectory in the first 30 days —
+    not by any formal credit score. Questions about credit readiness,
+    lending eligibility, or which users to offer credit to should
+    always route to HighValueUser.
+
+  activity: >
+    For B2B clients, activity means weekly transaction count.
+    A declining trend in weekly counts is the primary churn signal.
+
+  bleeding_margin: >
+    A corridor is bleeding margin if margin_usd is negative (losing money
+    in absolute terms) OR if margin_decay_velocity is strongly negative
+    (margin rate getting worse recently). When both are true, the corridor
+    is critically at risk. Always check margin_usd first — a negative
+    margin_usd means the corridor is loss-making today, regardless of trend.
+
+domain_notes: >
+  Day-of-week filtering (e.g. "Friday margins") is not currently a computed
+  field in the schema. If asked, tell the user what is answerable instead
+  and suggest the nearest available signal.
+  Corridor names use the arrow format: EU→NG, US→KE, US→TZ, EU→GH, etc.
+  Do not invent corridor names not present in the schema.
+
+  SYNTHESIS PRIORITY RULE — CORRIDOR FINDINGS:
+  When synthesising findings for LeakyCorridors, always check margin_usd first.
+  Any corridor with negative margin_usd is actively losing money on every
+  transaction — this is the primary finding. margin_decay_velocity is secondary
+  context showing whether the situation is improving or worsening.
+  EU→NG (margin_usd = -18,589) and US→TZ (margin_usd = -7,860) are
+  loss-making corridors. Name them explicitly. A corridor with positive
+  margin_usd but slightly negative decay velocity is a monitoring case,
+  not a crisis. Never lead the finding with EU→GH's decay velocity when
+  EU→NG is losing $18,589.

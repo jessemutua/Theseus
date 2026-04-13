@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theseus — Which corridors are our most reliable revenue contributors — high volume, positive margin, and not decaying?</title>
+<script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    padding: 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #4ade80;
+    margin-bottom: 8px;
+  }
+  .question {
+    font-size: 28px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 40px;
+    line-height: 1.3;
+  }
+  .card {
+    background: #1e2330;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .finding-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #f1f5f9;
+  }
+  .evidence-list {
+    list-style: none;
+    margin-top: 12px;
+  }
+  .evidence-list li {
+    font-size: 14px;
+    color: #94a3b8;
+    padding: 6px 0;
+    border-bottom: 1px solid #2d3748;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .evidence-list li:last-child { border-bottom: none; }
+  .recommendation {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #e2e8f0;
+    border-left: 3px solid #4ade80;
+    padding-left: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    background: #161b27;
+    color: #4ade80;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #2d3748;
+  }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #1e2330;
+    color: #cbd5e1;
+  }
+  tr:hover td { background: #1a2035; }
+  .reasoning {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.6;
+    font-style: italic;
+  }
+  #chart { margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="label">Theseus Intelligence</div>
+<div class="question">Which corridors are our most reliable revenue contributors — high volume, positive margin, and not decaying?</div>
+
+<div class="card">
+  <div class="label">Finding</div>
+  <div class="finding-text">FINDING
+The corridor EU→ZA is the most reliable revenue contributor with volume $2,259,477 and a margin of $54,799. Other corridors also contribute positively but with lower volumes and margins.
+
+EVIDENCE
+- EU→ZA: margin_usd = $54,799, volume_usd = $2,259,477
+- Corridor 2: margin_usd = $14,636, volume_usd = $1,282,859
+- Corridor 3: margin_usd = $28,359, volume_usd = $1,543,523
+
+RECOMMENDATION
+Prioritize marketing and operational resources to further enhance the EU→ZA corridor, as it shows the highest profitability and stability in terms of volume and margin.</div>
+</div>
+
+<div class="card">
+  <div class="label">Evidence</div>
+  <ul class="evidence-list"></ul>
+</div>
+
+<div class="card">
+  <div class="label">Recommendation</div>
+  <div class="recommendation"></div>
+</div>
+
+<div class="card">
+  <div class="label">Supporting Data</div>
+  
+        <table>
+            <thead><tr><th>volume_usd</th><th>margin_usd</th><th>margin_decay_velocity</th></tr></thead>
+            <tbody><tr><td>2259477.47</td><td>54798.7315</td><td>0.0001</td></tr><tr><td>1282859.39</td><td>14636.163</td><td>0.0002</td></tr><tr><td>1543522.9</td><td>28359.4727</td><td>0.0002</td></tr></tbody>
+        </table>
+</div>
+
+<div class='card'><div class='label'>Chart</div>
+        <div id="chart"></div>
+        <script>
+            vegaEmbed('#chart', {"$schema": "https://vega.github.io/schema/vega-lite/v5.json", "title": "Reliable Revenue-Contributing Corridors", "width": 600, "height": 400, "data": {"values": [{"corridor": "EU\u2192ZA", "volume_usd": 2259477.470000002, "margin_usd": 54798.73150000011}, {"corridor": "EU\u2192KE", "volume_usd": 1543522.8999999987, "margin_usd": 28359.47270000003}, {"corridor": "US\u2192NG", "volume_usd": 1282859.3900000039, "margin_usd": 14636.16300000006}]}, "mark": {"type": "bar"}, "encoding": {"x": {"field": "corridor", "type": "nominal", "axis": {"labelAngle": -45}, "sort": "-y"}, "y": {"field": "volume_usd", "type": "quantitative"}, "color": {"field": "margin_usd", "type": "quantitative"}}}, {actions: false}).catch(console.error);
+        </script></div>
+
+<div class="card">
+  <div class="label">Planner Reasoning</div>
+  <div class="reasoning">LeakyCorridors provides information on corridor performance including volume_usd, margin_usd, and margin_decay_velocity. To determine reliable revenue contributors, I need corridors with high volume, positive margin, and non-decaying margins, which can be filtered using query_object with specified conditions for these metrics. Sorting by volume_usd will prioritize high-volume corridors.</div>
+</div>
+
+</body>
+</html>

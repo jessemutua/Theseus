@@ -2,16 +2,23 @@
 # Client Asset — Payd's Question Templates for the POC
 #
 # OWNERSHIP: Client-specific. Lives outside the engine.
-# MUTABILITY: Written once during onboarding. Replaced per client.
-#             A new fintech client (e.g. Equity Bank) gets a new version
-#             of this file. fintech_analysis_definition.yaml never changes.
+# MUTABILITY: Written once during onboarding. Never edited unless a new
+#             object is added. A new fintech client (e.g. Equity Bank)
+#             gets a new version of this file.
+#             fintech_analysis_definition.yaml never changes.
+#
 # COLUMN NAMES: Match analytical_events exactly (registry confirmed 2026-04-05).
 #               No aliases. What is written here is what DuckDB sees.
-# STATUS: LOCKED 2026-04-08
 #
-# STRUCTURE PER OBJECT:
-#   measures:           The Evidence  — "What happened?" — aggregations only.
-#   intelligence_signals: The Verdict — "What does it mean?" — primitives only.
+# STATUS: LOCKED 2026-04-11
+#
+# OBJECT DEFINITION CRITERIA (must satisfy all six before writing):
+#   1. Concept clarity   — one sentence: one row = one what?
+#   2. Grain contract    — grain column stated, never changes
+#   3. Evidence/verdict  — measures = what happened, signals = what it means
+#   4. Synonym coverage  — description includes every phrase a user might ask
+#   5. Signal anchoring  — every signal has plain-English interpretation
+#   6. Primary finding   — primary_finding field declared with interpretation rule
 #
 # ANTI-PATTERN GUARD:
 #   Objects with only measures and no intelligence_signals are rejected
@@ -20,30 +27,48 @@
 
 # =============================================================================
 # OBJECT 1 — HighValueUser
-# Question: Which users in their first 30 days are on a trajectory to
-#           become high-LTV — and what behavioral signals predicted it?
+# One row = one user in their first 30 days on the platform.
+#
+# ROUTES ALL QUESTIONS ABOUT:
+#   credit-ready users, credit readiness, lending eligibility, lending candidates,
+#   who to offer credit to, creditworthy users, credit scoring,
+#   high-value users, high-LTV users, best future customers, top users,
+#   early-tenure signals, first 30 days behavior, new user quality,
+#   which users will stick, who is growing, accelerating users,
+#   predictable users, consistent senders, reliable transaction cadence,
+#   behavioral scoring, who should get premium onboarding,
+#   early indicators of long-term value
 # =============================================================================
 
 HighValueUser:
   description: >
-    Identify users whose behavior in days 0–30 matches the pattern of
-    users who go on to become high-LTV. Two signals drive the verdict:
-    growth_velocity (are they transacting more in days 15–30 than 0–14?)
-    and regularity_score (how predictable is their transaction cadence?).
-    Output is benchmarked against the reference_cohort so the planning
-    layer can say "this user is above/below the high-LTV benchmark" —
-    not just return an unanchored number.
+    Identifies users in their first 30 days whose behavioral signals predict
+    high long-term value. One row per user. Answers questions about:
+    credit-ready users, lending eligibility, creditworthy users, credit scoring,
+    high-LTV prediction, best future customers, top early users,
+    accelerating users, consistent senders, reliable cadence, predictable behavior,
+    early-tenure quality, first 30 days signals, new user scoring,
+    who to offer credit to, which users will become the most valuable,
+    who should get premium onboarding, behavioral credit scoring.
+    A user is credit-ready when regularity_score exceeds reference_regularity_score.
+    Use signal_check with signal_name=regularity_score, direction=above,
+    threshold approximately 0.42 to identify credit-ready users.
   concept: "User"
   grain: "user_id"
   base_filter: "is_completed = 1 AND user_day <= 30 AND user_day >= 0"
-  # base_filter applies to all measures and intelligence signals in this object.
-  # is_completed = 1: only settled transactions count toward behavioral signals.
-  # user_day <= 30: scope to the early-tenure window that predicts LTV.
+
+  # Primary finding declaration — read by the engine and prepended to synthesis context.
+  # The synthesiser always leads with this field and its interpretation.
+  primary_finding: "regularity_score"
+  primary_finding_rule: >
+    Users with regularity_score above reference_regularity_score are credit-ready.
+    Lead with: how many users are above the benchmark, the benchmark value,
+    and name the top users by score with tx_count_30d >= 5.
+    Never lead with users who have regularity_score = 1.0 and tx_count_30d < 3
+    — those have insufficient transaction history to be credible evidence.
 
   # ---------------------------------------------------------------------------
   # THE EVIDENCE — What happened?
-  # Aggregations only. These give the planning layer supporting numbers
-  # to cite in its explanation. They are never the finding on their own.
   # ---------------------------------------------------------------------------
   measures:
     - name: "volume_early"
@@ -66,7 +91,6 @@ HighValueUser:
 
   # ---------------------------------------------------------------------------
   # THE VERDICT — What does it mean?
-  # Intelligence primitives. These are the findings.
   # ---------------------------------------------------------------------------
   intelligence_signals:
 
@@ -77,9 +101,9 @@ HighValueUser:
       previous_window: "user_day BETWEEN 0 AND 14"
       description: >
         Ratio of transaction volume in days 15–30 vs days 0–14.
-        > 1.0 = accelerating. < 1.0 = decelerating.
-        NULL for Archetype D users with sparse early activity — expected,
-        not a data quality failure. NULL rows are excluded from ranking.
+        Greater than 1.0 = accelerating. Less than 1.0 = decelerating.
+        NULL for users with no activity in days 0–14 — expected, not a data error.
+        NULL rows are excluded from ranking.
 
     - name: "regularity_score"
       primitive: "regularity_index"
@@ -92,23 +116,22 @@ HighValueUser:
         Intervals derived via LAG(user_day ORDER BY transaction_date).
         Bounded [0, 1]. Higher = more predictable cadence.
         Returns 0.0 when fewer than 2 transactions exist in window.
+        A user is credit-ready when regularity_score > reference_regularity_score.
+        The benchmark (reference_regularity_score) is the median score of
+        established users with 90+ days tenure and 10+ transactions.
 
   # ---------------------------------------------------------------------------
-  # REFERENCE COHORT
-  # Defines the benchmark population for intelligence signal interpretation.
-  # objects.py computes the same signals on this cohort and returns the
-  # median as a benchmark column alongside each user's score.
-  # This prevents the planning layer from returning unanchored numbers.
+  # REFERENCE COHORT — Benchmark population
   # ---------------------------------------------------------------------------
   reference_cohort:
     description: "Established high-LTV users — the benchmark for credit-readiness"
     filter: "user_day > 90 AND is_completed = 1"
     min_tx_count: 10
     benchmark_metric: "regularity_score"
-    # objects.py computes median(regularity_score) on this cohort and
-    # returns it as reference_regularity_score in every output row.
-    # The planning layer uses this to say:
-    # "User X has regularity_score 0.81 vs benchmark 0.74 — above threshold."
+    # The engine computes median(regularity_score) on this cohort and returns
+    # it as reference_regularity_score on every output row.
+    # The synthesiser uses this to say:
+    # "User X has regularity_score 0.81 vs benchmark 0.42 — above threshold."
 
   output_columns:
     - user_id
@@ -119,13 +142,25 @@ HighValueUser:
     - regularity_score
     - reference_regularity_score
     # reference_regularity_score: median regularity_score of the reference cohort.
-    # Same value repeated on every output row — it is a scalar benchmark, not
-    # a per-user value. The planning layer uses it for comparison language.
+    # Same value repeated on every output row — it is a scalar benchmark,
+    # not a per-user value.
 
   having:
     - "COUNT(CASE WHEN user_day <= 30 THEN transaction_id END) > 0"
-    # Excludes users whose only completed transactions are outside days 0-30.
-    # These users had zero early-tenure activity and should not appear in output.
+    # Excludes users whose only completed transactions are outside days 0–30.
+
+  synthesis_hint: >
+    MANDATORY FINDING STRUCTURE for HighValueUser:
+    Step 1: State the count of users above the credit-ready benchmark.
+    Example: "744 of 2,285 early-tenure users are credit-ready —
+    their regularity_score exceeds the 0.42 benchmark."
+    Step 2: Name 3–4 specific users with tx_count_30d >= 5,
+    their regularity_score, and how far above the benchmark they are.
+    Step 3: Note growth_velocity for the top users — are they also
+    accelerating? A user above the benchmark AND accelerating is
+    the strongest lending candidate.
+    NEVER lead with users who have regularity_score = 1.0 and tx_count_30d < 3.
+    NEVER describe all 2,285 users. Focus only on those above the benchmark.
 
   validation:
     - field: "regularity_score"
@@ -138,31 +173,57 @@ HighValueUser:
       rule: "is not null"
       message: "Reference cohort benchmark must resolve — check that 90d+ users exist"
     # growth_velocity validation intentionally omitted:
-    # NULL is valid for sparse users (Archetype D). Enforcing not null
-    # would incorrectly filter valid users from the output.
+    # NULL is valid for sparse users. Enforcing not null would incorrectly
+    # filter valid users from the output.
 
 
 # =============================================================================
 # OBJECT 2 — LeakyCorridors
-# Question: Which payment corridors are silently destroying margin —
-#           not just low volume, but net negative and getting worse?
+# One row = one corridor (e.g. EU→NG, US→KE).
+#
+# ROUTES ALL QUESTIONS ABOUT:
+#   which corridors are losing money, unprofitable corridors, loss-making routes,
+#   corridors bleeding margin, corridor profitability, which routes to shut down,
+#   which corridors to reprice, FX margin problems, corridor health,
+#   where margin is decaying, margin erosion, corridor efficiency,
+#   which routes are destroying value, true net margin per corridor,
+#   corridor-level P&L, which corridors cost more than they earn,
+#   provider cost problems, worst performing corridors
 # =============================================================================
 
 LeakyCorridors:
   description: >
-    Identify corridors where true net margin is decaying — comparing the
-    recent 8 weeks against the prior 8 weeks, anchored to MAX(transaction_date).
-    The evidence shows absolute volume and margin. The verdict shows direction
-    and velocity of change. A corridor that was always bad is less urgent than
-    one that recently turned bad. decay_signal surfaces that distinction.
+    Identifies corridors that are destroying margin or actively losing money.
+    One row per corridor. Answers questions about: unprofitable corridors,
+    loss-making routes, corridors bleeding margin, corridor profitability,
+    which routes to shut down or reprice, FX margin problems, corridor health,
+    margin erosion by corridor, corridor-level P&L, where Payd is losing money,
+    which corridors cost more than they earn, provider cost problems,
+    worst performing corridors, true net margin per corridor,
+    which corridors are destroying value, corridor efficiency.
+    TWO CONDITIONS MATTER — always check both:
+    CONDITION 1 (CRITICAL): margin_usd is negative. This corridor is actively
+    losing money. EU→NG and US→TZ are confirmed loss-making corridors.
+    These are always the primary finding.
+    CONDITION 2 (MONITORING): margin_decay_velocity is negative. The margin
+    rate is getting worse in recent weeks. A watch case, not a crisis,
+    unless margin_usd is also negative.
   concept: "Corridor"
   grain: "corridor"
-  # GRAIN: one row per corridor. week_start is NOT in the output.
-  # The decay_signal primitive handles temporal comparison internally.
   base_filter: "is_completed = 1"
 
+  # Primary finding declaration
+  primary_finding: "margin_usd"
+  primary_finding_rule: >
+    ALWAYS check margin_usd first. Any corridor where margin_usd is negative
+    is losing money and must be named first in the finding with the exact
+    dollar loss stated. Never lead with a corridor that has positive margin_usd
+    even if it appears first in the margin_decay_velocity ranking.
+    After naming loss-making corridors, note the decay velocity ranking
+    as a secondary monitoring signal.
+
   # ---------------------------------------------------------------------------
-  # THE EVIDENCE
+  # THE EVIDENCE — What happened?
   # ---------------------------------------------------------------------------
   measures:
     - name: "volume_usd"
@@ -173,7 +234,11 @@ LeakyCorridors:
     - name: "margin_usd"
       source: "true_net_margin"
       aggregation: "sum"
-      description: "Total true net margin USD (fee + fx_margin - provider_cost)"
+      description: >
+        Total true net margin USD (fee + fx_margin - provider_cost) across all time.
+        NEGATIVE VALUES ARE THE PRIMARY FINDING.
+        A negative margin_usd means this corridor loses money on every transaction.
+        EU→NG and US→TZ are confirmed loss-making corridors in the Payd dataset.
 
     - name: "tx_count"
       source: "transaction_id"
@@ -181,7 +246,7 @@ LeakyCorridors:
       description: "Total completed transactions across all time"
 
   # ---------------------------------------------------------------------------
-  # THE VERDICT
+  # THE VERDICT — What does it mean?
   # ---------------------------------------------------------------------------
   intelligence_signals:
 
@@ -190,12 +255,13 @@ LeakyCorridors:
       input: "true_net_margin"
       input_secondary: "amount_usd"
       description: >
-        Delta in average margin rate between the recent 8 weeks and the prior 8 weeks.
+        Delta in average margin rate between recent 8 weeks and prior 8 weeks.
         margin_rate per window = AVG(true_net_margin / NULLIF(amount_usd, 0)).
         margin_decay_velocity = recent_8w_rate - prior_8w_rate.
-        Negative = margin is getting worse. Positive = margin is improving.
+        Negative = margin getting worse. Positive = improving.
         Both windows anchored to MAX(transaction_date) — never TODAY().
         NULL when either window has no completed transactions for that corridor.
+        SECONDARY SIGNAL — always check margin_usd first.
 
   output_columns:
     - corridor
@@ -203,13 +269,27 @@ LeakyCorridors:
     - volume_usd
     - margin_usd
     - margin_decay_velocity
-    # Output is sorted by margin_decay_velocity ascending (most negative first)
-    # so the planning layer receives the worst corridors at the top.
+    # Output sorted by margin_decay_velocity ascending (most negative first)
+    # so the planning layer receives worst corridors at top.
+    # BUT: the finding must lead with negative margin_usd corridors,
+    # not the top of this sorted list.
 
   sort:
     field: "margin_decay_velocity"
     order: "asc"
-    # Most negative (worst decay) at top. planning layer reads top rows first.
+
+  synthesis_hint: >
+    MANDATORY FINDING STRUCTURE for LeakyCorridors:
+    Step 1: Identify ALL corridors where margin_usd is negative.
+    State the exact dollar loss and transaction count for each.
+    Example: "EU→NG lost $18,589 across 12,459 transactions.
+    US→TZ lost $7,860 across 6,853 transactions. These corridors are
+    actively destroying margin on every transaction processed."
+    Step 2: Then note which corridors show the fastest margin_decay_velocity
+    as a secondary monitoring signal — corridors to watch before they turn negative.
+    NEVER lead with EU→GH or any corridor with positive margin_usd
+    even if it appears first in the decay velocity ranking.
+    The decay velocity ranking is a monitoring signal, not the primary finding.
 
   validation:
     - field: "volume_usd"
@@ -220,34 +300,50 @@ LeakyCorridors:
       message: "Every corridor must have at least one completed transaction"
     # margin_decay_velocity nullable: corridors with < 8 weeks of data in
     # either window will return NULL. This is valid — do not enforce not null.
-    # The planning layer should note when a corridor lacks sufficient history.
 
 
 # =============================================================================
 # OBJECT 3 — AtRiskClient
-# Question: Which B2B agency clients are pulling back before they fully churn —
-#           and how many weeks of signal do we have before they go silent?
+# One row = one B2B agency client.
+#
+# ROUTES ALL QUESTIONS ABOUT:
+#   B2B clients at risk, agency clients pulling back, clients about to churn,
+#   B2B churn risk, declining B2B clients, which agencies are going quiet,
+#   B2B retention, which clients to call this week, client health,
+#   batch payment trends, agency activity decline, B2B disengagement,
+#   which corporate clients are reducing activity, B2B early warning,
+#   clients losing interest, agency churn prediction, B2B pipeline risk,
+#   which B2B relationships are deteriorating, enterprise client risk
 # =============================================================================
 
 AtRiskClient:
   description: >
-    Identify B2B clients whose weekly transaction activity is in sustained decline.
-    The evidence shows total activity since the client joined. The verdict computes
-    the Pearson correlation of weekly tx_count over time per client — a negative
-    correlation means the trend is consistently downward, not just noisy.
-    Clients are ranked by activity_velocity ascending: the most negative score
-    (strongest declining trend) appears first.
+    Identifies B2B agency clients whose weekly transaction activity is in
+    sustained decline. One row per client. Answers questions about:
+    B2B clients at risk of churning, agency clients pulling back,
+    which B2B clients are going quiet, B2B churn risk, declining clients,
+    which agencies to call this week, client health, batch payment trends,
+    agency activity decline, B2B disengagement, clients losing interest,
+    B2B early warning signals, which corporate clients are reducing activity,
+    B2B pipeline risk, enterprise client risk, B2B retention priorities.
+    A client with activity_velocity below -0.5 and weeks_with_activity >= 3
+    is a confirmed at-risk client with credible signal history.
+    The most negative activity_velocity = the strongest declining trend.
   concept: "Client"
   grain: "b2b_client_id"
-  # GRAIN: one row per client. week_start is NOT in the output.
-  # trend_score handles weekly aggregation internally in its two-pass CTE.
-  # Pass 1 groups by b2b_client_id + week_start to produce weekly counts.
-  # Pass 2 computes CORR over those weekly counts per client.
-  # week_start is intermediate scaffolding, not an output column.
   base_filter: "is_batch = 1 AND b2b_client_id IS NOT NULL"
 
+  # Primary finding declaration
+  primary_finding: "activity_velocity"
+  primary_finding_rule: >
+    Lead with the total count of clients below the -0.5 threshold.
+    Then name specific clients by ID with their activity_velocity and
+    weeks_with_activity. A client declining over 12+ weeks is more
+    credible and urgent than one declining over 3 weeks — note this.
+    The most negative score = the most urgent intervention needed.
+
   # ---------------------------------------------------------------------------
-  # THE EVIDENCE
+  # THE EVIDENCE — What happened?
   # ---------------------------------------------------------------------------
   measures:
     - name: "total_tx_count"
@@ -265,12 +361,11 @@ AtRiskClient:
       aggregation: "count_distinct"
       render_as: "COUNT(DISTINCT week_start)"
       # DuckDB syntax: COUNT(DISTINCT col) not COUNT_DISTINCT(col).
-      # objects.py must use render_as when present, not translate aggregation
-      # name directly. render_as is the exact SQL fragment to emit.
+      # render_as is used verbatim by the engine.
       description: "Number of distinct weeks the client sent at least one batch"
 
   # ---------------------------------------------------------------------------
-  # THE VERDICT
+  # THE VERDICT — What does it mean?
   # ---------------------------------------------------------------------------
   intelligence_signals:
 
@@ -281,31 +376,17 @@ AtRiskClient:
       pass1_group_by: ["b2b_client_id", "week_start"]
       # pass1_group_by is explicit: the CTE must group by BOTH b2b_client_id
       # AND week_start to produce weekly counts per client.
-      # Without week_start in GROUP BY, the CTE collapses to one row per client
-      # and there is nothing to compute a trend over.
       pass2_corr_input: "weekly_tx_count"
       # pass2_corr_input names the column from Pass 1 that CORR receives.
-      # objects.py uses this name in the CORR() call — not the raw source field.
-      # The CTE must alias COUNT(transaction_id) AS weekly_tx_count in Pass 1.
       pass2_partition_by: "b2b_client_id"
       pass2_order_by: "week_start"
       description: >
         Pearson correlation of weekly tx_count over chronological week sequence
-        per client. Computed in two passes via CTE.
-        Pass 1: SELECT b2b_client_id, week_start,
-                       COUNT(transaction_id) AS weekly_tx_count
-                FROM analytical_events
-                WHERE is_batch = 1 AND b2b_client_id IS NOT NULL
-                GROUP BY b2b_client_id, week_start.
-        Pass 2: SELECT b2b_client_id,
-                       CORR(ROW_NUMBER() OVER (PARTITION BY b2b_client_id
-                                               ORDER BY week_start),
-                            weekly_tx_count) AS activity_velocity
-                FROM weekly
-                GROUP BY b2b_client_id.
-        Bounded [-1, 1]. Negative = declining trend. Positive = growing trend.
+        per client. Bounded [-1, 1]. Negative = declining trend. Positive = growing.
         NULL when fewer than 3 weekly data points exist for a client.
-        NULL clients are excluded from the ranked output.
+        NULL clients excluded from ranked output — insufficient signal history.
+        A score below -0.5 with weeks_with_activity >= 3 is a confirmed churn signal.
+        A score below -0.8 is an urgent intervention case.
 
   output_columns:
     - b2b_client_id
@@ -313,13 +394,26 @@ AtRiskClient:
     - total_volume_usd
     - weeks_with_activity
     - activity_velocity
-    # Output is sorted by activity_velocity ascending (most negative first)
-    # so the planning layer receives the most at-risk clients at the top.
+    # Output sorted by activity_velocity ascending (most negative first)
+    # so the planning layer receives the most at-risk clients at top.
 
   sort:
     field: "activity_velocity"
     order: "asc"
-    # Most negative (strongest decline) at top.
+
+  synthesis_hint: >
+    MANDATORY FINDING STRUCTURE for AtRiskClient:
+    Step 1: State the count of clients below the -0.5 threshold
+    with weeks_with_activity >= 3. These are confirmed at-risk clients.
+    Example: "74 of 500 B2B clients show confirmed declining activity."
+    Step 2: Name the top 3–4 clients by activity_velocity with their
+    exact score and weeks_with_activity.
+    Step 3: Identify if any top clients have weeks_with_activity >= 12 —
+    those have the most credible signal and are the most urgent cases.
+    A client at -0.96 over 14 weeks is not noise. That is a client leaving.
+    RECOMMENDATION must name a specific action — not "investigate."
+    Example: "Call client 358c840a this week. At -0.96 over 7 weeks,
+    they are on a straight line to silence."
 
   validation:
     - field: "activity_velocity"
@@ -332,5 +426,4 @@ AtRiskClient:
       rule: ">= 1"
       message: "Every client in output must have at least one active week"
     # NULL activity_velocity is valid for clients with < 3 weeks of data.
-    # objects.py excludes NULL rows from the ranked output but does not
-    # treat them as validation failures.
+    # The engine excludes NULL rows from the ranked output.

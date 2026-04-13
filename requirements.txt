@@ -13,3 +13,6 @@ mypy>=1.0.0
 
 # Logging and utilities
 python-dotenv>=1.0.0
+fastapi
+uvicorn
+pydantic
