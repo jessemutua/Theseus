@@ -1,37 +1,42 @@
 import uuid
 import time
-from dataclasses import dataclass, field
+import logging
 from typing import Optional
-from engine import tools
-from engine.planner import answer, answer_stream
+from engine.planner import answer
+
+logger = logging.getLogger(__name__)
 
 SESSION_MAX_TURNS = 8
 
-@dataclass
-class SessionTurn:
-    question: str
-    finding: str
-    recommendation: str
-    evidence: list
-    chart_spec: Optional[dict]
-    suggested_followups: list
-    result_ids: list
-    timestamp: float = field(default_factory=time.time)
+CONFIG_DEFAULTS = {
+    "db_path":      "data/theseus.duckdb",
+    "grammar_path": "engine/fintech_analysis_definition.yaml",
+    "objects_path": "engine/payd_objects.yaml",
+    "context_path": "engine/payd_context.yaml",
+}
 
-@dataclass
+
 class TheseusSession:
-    session_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    created_at: float = field(default_factory=time.time)
-    title: str = ""
-    history: list = field(default_factory=list)
-    schema: dict = field(default_factory=dict)
-    _initialised: bool = False
+    def __init__(self):
+        self.session_id = str(uuid.uuid4())
+        self.created_at = time.time()
+        self.title      = ""
+        self.history    = []
+        self.config     = {}
 
-    def initialise(self, db_path: str, grammar_path: str, objects_path: str, context_path: str):
-        tools.initialise(db_path, grammar_path, objects_path)
-        self.schema = tools.describe_schema()
-        self.context_path = context_path
-        self._initialised = True
+    def initialise(
+        self,
+        db_path:      str,
+        grammar_path: str,
+        objects_path: str,
+        context_path: str,
+    ) -> "TheseusSession":
+        self.config = {
+            "db_path":      db_path,
+            "grammar_path": grammar_path,
+            "objects_path": objects_path,
+            "context_path": context_path,
+        }
         return self
 
     @property
@@ -46,167 +51,141 @@ class TheseusSession:
     def depth_display(self) -> str:
         return f"{self.turn_count} of {SESSION_MAX_TURNS}"
 
-    def _extract_result_ids(self, results: list) -> list:
-        ids = []
-        for step in results:
-            r = step.get("result", {})
-            if isinstance(r, dict) and r.get("result_id"):
-                ids.append(r["result_id"])
-        return ids
-
-    def _format_response(self, raw: dict) -> dict:
-        finding_block = raw.get("finding", {})
-
-        return {
-            "session_id":          self.session_id,
-            "session_depth":       self.turn_count,
-            "can_answer":          raw.get("can_answer", False),
-            "finding":             finding_block.get("headline", ""),
-            "evidence":            finding_block.get("evidence", []),
-            "chart_spec":          finding_block.get("chart_spec", None),
-            "recommendation":      finding_block.get("recommendation", ""),
-            "suggested_followups": finding_block.get("suggested_followups", []),
-            "reasoning":           raw.get("reasoning", ""),
-        }
-
     def ask(self, question: str) -> dict:
-        if not self._initialised:
+        if not self.config:
             raise RuntimeError("Session not initialised. Call session.initialise() first.")
 
         if self.is_exhausted:
-            return {
-                "session_id":    self.session_id,
-                "session_depth": self.turn_count,
-                "can_answer":    False,
-                "exhausted":     True,
-                "finding":       "This session has reached its depth limit. Your findings are saved. Start a new session to continue investigating.",
-                "evidence":      [],
-                "chart_spec":    None,
-                "recommendation": "",
-                "suggested_followups": [],
-            }
+            return self._exhausted_response()
 
-        raw = answer(
-            question=question,
-            history=self._build_history_context(),
-            cached_schema=self.schema,
+        import engine.tools as tools
+        tools.initialise(
+            db_path=      self.config["db_path"],
+            grammar_path= self.config["grammar_path"],
+            objects_path= self.config["objects_path"],
         )
 
-        formatted = self._format_response(raw)
-
-        turn = SessionTurn(
-            question=question,
-            finding=formatted["finding"],
-            recommendation=formatted["recommendation"],
-            evidence=formatted["evidence"],
-            chart_spec=formatted["chart_spec"],
-            suggested_followups=formatted["suggested_followups"],
-            result_ids=self._extract_result_ids(raw.get("results", [])),
+        logger.info(
+            f"[session] ask — session={self.session_id[:8]} "
+            f"turn={self.turn_count + 1} question='{question[:60]}'"
         )
+
+        raw  = answer(
+            question=      question,
+            history=       self._build_history_context(),
+            cached_schema= None,
+            context_path=  self.config["context_path"],
+        )
+
+        turn = self._build_turn(question, raw)
         self.history.append(turn)
 
         if not self.title:
             self.title = question[:60]
 
-        formatted["session_depth"] = self.turn_count
-        return formatted
+        logger.info(
+            f"[session] turn complete — status={turn['status']} "
+            f"depth={self.turn_count}"
+        )
 
-    def ask_stream(self, question: str):
-        if not self._initialised:
-            raise RuntimeError("Session not initialised. Call session.initialise() first.")
-
-        if self.is_exhausted:
-            yield {
-                "type":    "exhausted",
-                "message": "This session has reached its depth limit. Start a new session to continue.",
-            }
-            return
-
-        full_finding = ""
-        full_rec = ""
-        chart_spec = None
-        evidence = []
-        followups = []
-
-        for chunk in answer_stream(
-            question=question,
-            history=self._build_history_context(),
-            cached_schema=self.schema,
-        ):
-            chunk_type = chunk.get("type")
-
-            if chunk_type == "token":
-                full_finding += chunk.get("text", "")
-                yield chunk
-
-            elif chunk_type == "evidence":
-                evidence = chunk.get("data", [])
-                yield chunk
-
-            elif chunk_type == "chart":
-                chart_spec = chunk.get("spec", None)
-                yield chunk
-
-            elif chunk_type == "recommendation":
-                full_rec = chunk.get("text", "")
-                yield chunk
-
-            elif chunk_type == "followups":
-                followups = chunk.get("questions", [])
-                yield chunk
-
-            elif chunk_type == "done":
-                turn = SessionTurn(
-                    question=question,
-                    finding=full_finding,
-                    recommendation=full_rec,
-                    evidence=evidence,
-                    chart_spec=chart_spec,
-                    suggested_followups=followups,
-                    result_ids=chunk.get("result_ids", []),
-                )
-                self.history.append(turn)
-
-                if not self.title:
-                    self.title = question[:60]
-
-                yield {
-                    "type":          "done",
-                    "session_depth": self.turn_count,
-                    "session_id":    self.session_id,
-                }
+        return {
+            **turn,
+            "session_id":    self.session_id,
+            "session_depth": self.turn_count,
+            "depth_display": self.depth_display,
+            "exhausted":     self.is_exhausted,
+        }
 
     def _build_history_context(self) -> list:
         context = []
         for turn in self.history:
+            # Use heading + subheading as the finding summary for the planner
+            heading    = turn.get("heading") or ""
+            subheading = turn.get("subheading") or ""
+            finding    = f"{heading} — {subheading}".strip(" —") if heading else ""
             context.append({
-                "role":    "user",
-                "content": turn.question,
-            })
-            context.append({
-                "role":    "assistant",
-                "content": f"{turn.finding} {turn.recommendation}".strip(),
+                "question":    turn["question"],
+                "finding":     finding,
+                "object_used": turn.get("object_used", ""),
+                "reasoning":   turn.get("reasoning", ""),
             })
         return context
 
+    def _build_turn(self, question: str, raw: dict) -> dict:
+        heading    = raw.get("heading") or ""
+        subheading = raw.get("subheading") or ""
+        can_answer = raw.get("can_answer", False)
+
+        # Success only if we got a heading back from the synthesiser
+        status = "success" if (can_answer and heading) else "partial"
+
+        object_used = ""
+        for step in raw.get("steps", []):
+            args = step.get("args", {})
+            if args.get("object_name"):
+                object_used = args["object_name"]
+                break
+
+        return {
+            "question":            question,
+            "heading":             heading,
+            "subheading":          subheading,
+            "evidence":            raw.get("evidence", []),
+            "opportunity":         raw.get("opportunity", ""),
+            "action":              raw.get("action", ""),
+            "chart_spec":          raw.get("chart_spec"),
+            "suggested_followups": raw.get("suggested_followups", []),
+            "reasoning":           raw.get("reasoning", ""),
+            "steps":               raw.get("steps", []),
+            "status":              status,
+            "can_answer":          can_answer,
+            "object_used":         object_used,
+            "error":               None,
+            "failed_step":         None,
+            "timestamp":           time.time(),
+        }
+
+    def _exhausted_response(self) -> dict:
+        return {
+            "session_id":          self.session_id,
+            "session_depth":       self.turn_count,
+            "depth_display":       self.depth_display,
+            "exhausted":           True,
+            "status":              "error",
+            "can_answer":          False,
+            "reasoning":           "",
+            "steps":               [],
+            "heading":             None,
+            "subheading":          None,
+            "evidence":            [],
+            "opportunity":         None,
+            "action":              None,
+            "chart_spec":          None,
+            "suggested_followups": [],
+            "error":               "Session depth limit reached. Start a new session.",
+            "failed_step":         None,
+            "question":            "",
+            "object_used":         "",
+            "timestamp":           time.time(),
+        }
+
     def to_dict(self) -> dict:
         return {
-            "session_id":  self.session_id,
-            "title":       self.title or "Untitled session",
-            "turn_count":  self.turn_count,
-            "created_at":  self.created_at,
-            "exhausted":   self.is_exhausted,
+            "session_id":    self.session_id,
+            "title":         self.title or "Untitled session",
+            "turn_count":    self.turn_count,
+            "created_at":    self.created_at,
+            "exhausted":     self.is_exhausted,
             "depth_display": self.depth_display,
-            "history": [
-                {
-                    "question":           t.question,
-                    "finding":            t.finding,
-                    "recommendation":     t.recommendation,
-                    "evidence":           t.evidence,
-                    "chart_spec":         t.chart_spec,
-                    "suggested_followups": t.suggested_followups,
-                    "timestamp":          t.timestamp,
-                }
-                for t in self.history
-            ],
+            "history":       self.history,
+        }
+
+    def to_summary(self) -> dict:
+        return {
+            "session_id":    self.session_id,
+            "title":         self.title or "Untitled session",
+            "turn_count":    self.turn_count,
+            "created_at":    self.created_at,
+            "exhausted":     self.is_exhausted,
+            "depth_display": self.depth_display,
         }

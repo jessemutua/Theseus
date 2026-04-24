@@ -10,7 +10,6 @@
 import re
 import json
 import logging
-from black import lines
 import yaml
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Callable
@@ -22,36 +21,46 @@ logger = logging.getLogger(__name__)
 
 # ── Config ────────────────────────────────────────────────────────────────────
 
-MODEL             = "gpt-4o"
-MAX_TOKENS        = 2048
-SYNTHESIS_TOKENS  = 1024
-CORE_PROMPT_PATH  = Path("engine/planner_core.txt")
-CONTEXT_PATH      = Path("engine/payd_context.yaml")
+MODEL            = "gpt-4o"
+MAX_TOKENS       = 2048
+SYNTHESIS_TOKENS = 2048
+CORE_PROMPT_PATH = Path("engine/planner_core.txt")
 
 SYNTHESIS_PROMPT = """
-You have just executed an analytical plan. Below are the results.
+You are the synthesis layer of Theseus. Turn computed results into a structured
+intelligence card. No prose. No filler. Data first, action last.
 
-Write a structured finding with exactly three parts:
+Respond with a single valid JSON object. No preamble. No markdown fences.
 
-FINDING
-One to three sentences. The actual claim. Use specific numbers from the results.
-Name the exact entities (corridor names, client IDs, user counts). No hedging.
+{
+  "heading": "<OBJECT TYPE — TIME WINDOW>",
+  "subheading": "<population count> <entity type> above/below <benchmark> (<benchmark value>)",
+  "evidence": [
+    {
+      "<id_field>": "<value>",
+      "<metric_1>": <value>,
+      "<metric_2>": <value>
+    }
+  ],
+  "opportunity": "<population count> <entity type>. Median <metric> $<value>. Top <n> represent $<sum> in potential exposure.",
+  "action": "<Verb> <specific segment> <specific action> <timeframe>.",
+  "suggested_followups": [
+    "<follow-up 1>",
+    "<follow-up 2>",
+    "<follow-up 3>"
+  ]
+}
 
-EVIDENCE
-Two to four bullet points. Each one cites a specific column value from the results
-that supports the finding. Format: "• [entity]: [metric] = [value]"
-
-RECOMMENDATION
-One concrete action. Specific to the business context. Anchored to the finding.
-Not generic advice.
-
-Rules:
-- Never say "the data shows" or "it appears". State the finding directly.
-- Never invent numbers not present in the results.
-- Never recommend investigating — recommend acting.
-- When citing evidence for regularity_score, prefer users with tx_count_30d >= 5. Users with regularity_score = 1.0 and tx_count_30d < 3 have insufficient history — never cite them first.
-- Always name the entity explicitly by its identifier field (corridor name, client ID, user ID). Never refer to an entity by its metric value alone — "EU→ZA" not "the corridor with volume $2.2M".
-- In EVIDENCE, always start each bullet with the entity name, then the metric. Format: "• EU→ZA: margin_usd = $54,799, volume_usd = $2,259,477"
+RULES:
+- heading: uppercase. object type and time window. e.g. "CREDIT-READY USERS — LAST 30 DAYS" or "CORRIDOR MARGIN ANALYSIS"
+- subheading: one line. population count and key signal. e.g. "744 users above regularity benchmark (0.42)" or "3 corridors with negative margin decay"
+- evidence: top 4 rows only. shorten UUIDs to first 8 characters. express ratios as percentages. dollar amounts formatted with $.
+- evidence: use whatever fields are most relevant to the question — do not force regularity/volume/growth onto corridor or B2B questions.
+- opportunity: two sentences max. size the population, then size the dollar opportunity or risk.
+- action: one sentence. starts with a verb. names a count, an action, and implies urgency.
+- never say "the data shows", "it appears", "leverage", "enhance", "targeted".
+- never invent numbers. if a value is not in the results, omit it rather than guess.
+- suggested_followups: three questions. one deepens the finding, one explores a related object, one asks about intervention.
 """
 
 # ── Tool dispatch map ─────────────────────────────────────────────────────────
@@ -63,15 +72,18 @@ TOOL_MAP: Dict[str, Callable] = {
     "build_chart":    tools.build_chart,
 }
 
+# ── Starter cache ─────────────────────────────────────────────────────────────
+
+_starter_cache: Dict[str, list] = {}
+
 # ── Prompt assembly ───────────────────────────────────────────────────────────
 
 def _load_core_prompt() -> str:
     return CORE_PROMPT_PATH.read_text(encoding="utf-8")
 
 
-def _load_business_context() -> str:
-    raw = yaml.safe_load(CONTEXT_PATH.read_text(encoding="utf-8"))
-
+def _load_business_context(context_path: Path) -> str:
+    raw = yaml.safe_load(context_path.read_text(encoding="utf-8"))
     lines = [
         f"Client: {raw['client']}",
         f"Description: {raw['description'].strip()}",
@@ -88,8 +100,8 @@ def _load_business_context() -> str:
     return "\n".join(lines)
 
 
-def _build_schema_section() -> str:
-    schema = tools.describe_schema()
+def _build_schema_section(cached_schema: Optional[Dict] = None) -> str:
+    schema = cached_schema if cached_schema is not None else tools.describe_schema()
     lines  = []
 
     for obj in schema["objects"]:
@@ -109,43 +121,83 @@ def _build_schema_section() -> str:
     return "\n".join(lines)
 
 
-def _build_system_prompt() -> str:
-    core            = _load_core_prompt()
-    schema_section  = _build_schema_section()
-    context_section = _load_business_context()
+def _build_available_results_section() -> str:
+    results_info = tools.list_results()
+    if not results_info.get("results"):
+        return "No results stored yet. This is the first question."
+
+    lines = []
+    for r in results_info["results"]:
+        lines.append(
+            f"result_id: {r['result_id']}"
+            f"  |  object: {r['object']}"
+            f"  |  rows: {r['row_count']}"
+            f"  |  columns: {r['columns']}"
+        )
+    return "\n".join(lines)
+
+
+def _build_system_prompt(
+    cached_schema: Optional[Dict] = None,
+    context_path:  Optional[Path] = None,
+) -> str:
+    core              = _load_core_prompt()
+    schema_section    = _build_schema_section(cached_schema=cached_schema)
+    context_section   = _load_business_context(context_path or Path("engine/payd_context.yaml"))
+    available_results = _build_available_results_section()
 
     return (
         core
-        .replace("{SCHEMA}", schema_section)
-        .replace("{BUSINESS_CONTEXT}", context_section)
+        .replace("{SCHEMA}",            schema_section)
+        .replace("{BUSINESS_CONTEXT}",  context_section)
+        .replace("{AVAILABLE_RESULTS}", available_results)
     )
+
+
+def _summarise_turn_for_history(turn: Dict) -> str:
+    lines = []
+    if turn.get("heading"):
+        lines.append(f"Finding: {turn['heading']} — {turn.get('subheading', '')}"[:300])
+    elif turn.get("finding"):
+        lines.append(f"Finding: {turn['finding'][:300]}")
+    if turn.get("result_ids"):
+        ids = [r for r in turn["result_ids"] if r]
+        if ids:
+            lines.append(f"Available result handles: {', '.join(ids)}")
+    if turn.get("reasoning"):
+        lines.append(f"Plan reasoning: {turn['reasoning'][:200]}")
+    return "\n".join(lines) if lines else "No results produced."
 
 
 # ── Planner ───────────────────────────────────────────────────────────────────
 
 def plan(
-    question: str,
+    question:        str,
+    history:         Optional[List[Dict]]            = None,
+    cached_schema:   Optional[Dict]                  = None,
+    context_path:    Optional[Path]                  = None,
     stream_callback: Optional[Callable[[str], None]] = None,
 ) -> Dict[str, Any]:
-    """
-    Translate a natural language question into a JSON execution plan.
-    Streams the response token by token if stream_callback is provided.
-    """
-    system_prompt = _build_system_prompt()
+    system_prompt = _build_system_prompt(cached_schema=cached_schema, context_path=context_path)
     client        = OpenAI()
 
     logger.info(f"[planner] Planning: '{question}'")
 
+    messages = [{"role": "system", "content": system_prompt}]
+
+    for turn in (history or []):
+        messages.append({"role": "user",      "content": turn["question"]})
+        messages.append({"role": "assistant", "content": _summarise_turn_for_history(turn)})
+
+    messages.append({"role": "user", "content": question})
+
     raw_chunks = []
 
     with client.chat.completions.create(
-        model    = MODEL,
+        model      = MODEL,
         max_tokens = MAX_TOKENS,
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user",   "content": question},
-        ],
-        stream = True,
+        messages   = messages,
+        stream     = True,
     ) as stream:
         for chunk in stream:
             delta = chunk.choices[0].delta.content
@@ -166,7 +218,7 @@ def plan(
 
 def _parse_and_validate(raw: str, question: str) -> Dict[str, Any]:
     cleaned = re.sub(r"^```[a-z]*\n?", "", raw, flags=re.MULTILINE)
-    cleaned = re.sub(r"\n?```$", "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n?```$",        "", cleaned, flags=re.MULTILINE)
     cleaned = cleaned.strip()
 
     try:
@@ -191,13 +243,9 @@ def _parse_and_validate(raw: str, question: str) -> Dict[str, Any]:
 # ── Executor ──────────────────────────────────────────────────────────────────
 
 def execute(
-    plan_dict: Dict[str, Any],
+    plan_dict:       Dict[str, Any],
     stream_callback: Optional[Callable[[str, Any], None]] = None,
 ) -> List[Dict[str, Any]]:
-    """
-    Deterministically execute a validated plan dict.
-    Substitutes {step_N_result_id} references between steps.
-    """
     if not plan_dict.get("can_answer"):
         logger.info("[executor] Plan marked can_answer=False — nothing to execute.")
         return []
@@ -261,26 +309,30 @@ def _safe_args_log(args: Dict) -> str:
 
 # ── Synthesiser ───────────────────────────────────────────────────────────────
 
-def synthesise(
-    question: str,
-    plan_dict: Dict[str, Any],
-    execution_results: List[Dict[str, Any]],
-    stream_callback: Optional[Callable[[str], None]] = None,
-) -> str:
-    """
-    Generate a plain language finding from the execution results.
+def _extract_chart_spec(execution_results: List[Dict[str, Any]]) -> Optional[Dict]:
+    for entry in execution_results:
+        if entry["tool"] == "build_chart":
+            return entry["result"].get("vega_lite")
+    return None
 
-    Sends a continuation message in the same context as the plan —
-    the model already has the schema, business context, and plan.
-    Only the execution results are new. No system prompt re-read.
-    """
+
+def synthesise(
+    question:          str,
+    plan_dict:         Dict[str, Any],
+    execution_results: List[Dict[str, Any]],
+    cached_schema:     Optional[Dict]                  = None,
+    context_path:      Optional[Path]                  = None,
+    stream_callback:   Optional[Callable[[str], None]] = None,
+) -> Dict[str, Any]:
     client          = OpenAI()
     results_summary = _summarise_results(execution_results)
+
+    logger.info(f"[synthesiser] Results summary:\n{results_summary}")
 
     messages = [
         {
             "role":    "system",
-            "content": _build_system_prompt(),
+            "content": _build_system_prompt(cached_schema=cached_schema, context_path=context_path),
         },
         {
             "role":    "user",
@@ -296,7 +348,7 @@ def synthesise(
         },
     ]
 
-    logger.info(f"[planner] Synthesising finding for: '{question}'")
+    logger.info(f"[synthesiser] Synthesising finding for: '{question}'")
 
     chunks = []
     with client.chat.completions.create(
@@ -312,9 +364,31 @@ def synthesise(
                 if stream_callback:
                     stream_callback(delta)
 
-    finding = "".join(chunks).strip()
-    logger.info("[planner] Finding synthesised.")
-    return finding
+    raw     = "".join(chunks).strip()
+    cleaned = re.sub(r"^```[a-z]*\n?", "", raw, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n?```$",        "", cleaned, flags=re.MULTILINE)
+    cleaned = cleaned.strip()
+
+    logger.info(f"[synthesiser] Raw response:\n{raw}")
+    logger.info(f"[synthesiser] Cleaned response:\n{cleaned}")
+
+    try:
+        structured = json.loads(cleaned)
+    except json.JSONDecodeError as e:
+        logger.error(f"[synthesiser] JSON parse failed: {e}\nRaw:\n{raw}")
+        structured = {
+            "heading":             "ANALYSIS COMPLETE",
+            "subheading":          question,
+            "evidence":            [],
+            "opportunity":         "",
+            "action":              "",
+            "suggested_followups": [],
+        }
+
+    structured["chart_spec"] = _extract_chart_spec(execution_results)
+
+    logger.info("[synthesiser] Finding synthesised.")
+    return structured
 
 
 def _summarise_results(execution_results: List[Dict[str, Any]]) -> str:
@@ -339,10 +413,12 @@ def _summarise_results(execution_results: List[Dict[str, Any]]) -> str:
                 lines.append(f"    {json.dumps(row)}")
 
         if "stats" in result:
-            lines.append("  stats:")
+            lines.append("  DISTRIBUTION SUMMARY:")
             for col, stat in result["stats"].items():
-                lines.append(f"    {col}: {json.dumps(stat)}")
-
+                mean = stat.get("mean")
+                mean_str = f"{mean:.4f}" if mean is not None else "N/A"
+                lines.append(f"{col}: min={stat.get('min')}, median={stat.get('median')}, max={stat.get('max')}, mean={mean_str}")
+    
         if "entities" in result:
             lines.append(f"  entity_count: {result.get('entity_count')}")
             lines.append("  entities (first 10):")
@@ -360,49 +436,227 @@ def _summarise_results(execution_results: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+# ── Streaming answer ──────────────────────────────────────────────────────────
+
+def answer_stream(
+    question:      str,
+    history:       Optional[List[Dict]] = None,
+    cached_schema: Optional[Dict]       = None,
+    context_path:  Optional[str]        = None,
+):
+    _context_path = Path(context_path) if context_path else Path("engine/payd_context.yaml")
+
+    plan_dict = plan(
+        question=      question,
+        history=       history,
+        cached_schema= cached_schema,
+        context_path=  _context_path,
+    )
+
+    if not plan_dict["can_answer"]:
+        yield {"type": "done", "result_ids": []}
+        return
+
+    execution_results = execute(plan_dict)
+
+    for entry in execution_results:
+        result = entry.get("result", {})
+        if result.get("preview"):
+            yield {"type": "evidence", "data": result["preview"]}
+            break
+
+    chart_spec = _extract_chart_spec(execution_results)
+    if chart_spec:
+        yield {"type": "chart", "spec": chart_spec}
+
+    client          = OpenAI()
+    results_summary = _summarise_results(execution_results)
+
+    messages = [
+        {
+            "role":    "system",
+            "content": _build_system_prompt(cached_schema=cached_schema, context_path=_context_path),
+        },
+        {"role": "user",      "content": question},
+        {"role": "assistant", "content": json.dumps(plan_dict, indent=2)},
+        {
+            "role":    "user",
+            "content": f"{SYNTHESIS_PROMPT}\n\nEXECUTION RESULTS:\n{results_summary}",
+        },
+    ]
+
+    chunks = []
+    with client.chat.completions.create(
+        model      = MODEL,
+        max_tokens = SYNTHESIS_TOKENS,
+        messages   = messages,
+        stream     = True,
+    ) as stream:
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                chunks.append(delta)
+                yield {"type": "token", "text": delta}
+
+    raw     = "".join(chunks).strip()
+    cleaned = re.sub(r"^```[a-z]*\n?", "", raw, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n?```$",        "", cleaned, flags=re.MULTILINE)
+    cleaned = cleaned.strip()
+    logger.info(f"[answer_stream] Raw:\n{raw}")
+    logger.info(f"[answer_stream] Cleaned:\n{cleaned}")
+    try:
+        structured = json.loads(cleaned)
+    except json.JSONDecodeError:
+        structured = {
+            "heading":             "ANALYSIS COMPLETE",
+            "subheading":          question,
+            "evidence":            [],
+            "opportunity":         "",
+            "action":              "",
+            "suggested_followups": [],
+        }
+
+    yield {"type": "heading",     "text": structured.get("heading", "")}
+    yield {"type": "subheading",  "text": structured.get("subheading", "")}
+    yield {"type": "opportunity", "text": structured.get("opportunity", "")}
+    yield {"type": "action",      "text": structured.get("action", "")}
+    yield {"type": "followups",   "questions": structured.get("suggested_followups", [])}
+
+    result_ids = [
+        entry.get("result", {}).get("result_id")
+        for entry in execution_results
+        if entry.get("result", {}).get("result_id")
+    ]
+    yield {"type": "done", "result_ids": result_ids}
+
+
 # ── Convenience: plan + execute + synthesise in one call ──────────────────────
 
 def answer(
-    question: str,
-    plan_stream_callback:    Optional[Callable[[str], None]] = None,
+    question:                str,
+    history:                 Optional[List[Dict]]                  = None,
+    cached_schema:           Optional[Dict]                        = None,
+    context_path:            Optional[str]                         = None,
+    plan_stream_callback:    Optional[Callable[[str], None]]       = None,
     step_stream_callback:    Optional[Callable[[Dict, Any], None]] = None,
-    finding_stream_callback: Optional[Callable[[str], None]] = None,
+    finding_stream_callback: Optional[Callable[[str], None]]       = None,
 ) -> Dict[str, Any]:
-    """
-    Plan, execute, and synthesise in a single call.
+    _context_path = Path(context_path) if context_path else Path("engine/payd_context.yaml")
 
-    Returns dict with keys:
-        question, reasoning, can_answer, steps, results, finding
-    """
-    plan_dict = plan(question, stream_callback=plan_stream_callback)
+    plan_dict = plan(
+        question        = question,
+        history         = history,
+        cached_schema   = cached_schema,
+        context_path    = _context_path,
+        stream_callback = plan_stream_callback,
+    )
 
     if not plan_dict["can_answer"]:
-        return {**plan_dict, "results": [], "finding": None}
+        return {
+            **plan_dict,
+            "results":             [],
+            "heading":             None,
+            "subheading":          None,
+            "evidence":            [],
+            "opportunity":         "",
+            "action":              "",
+            "suggested_followups": [],
+            "chart_spec":          None,
+        }
 
     execution_results = execute(plan_dict, stream_callback=step_stream_callback)
 
-    finding = synthesise(
+    structured = synthesise(
         question          = question,
         plan_dict         = plan_dict,
         execution_results = execution_results,
+        cached_schema     = cached_schema,
+        context_path      = _context_path,
         stream_callback   = finding_stream_callback,
     )
 
     return {
         **plan_dict,
-        "results": execution_results,
-        "finding": finding,
+        "results":             execution_results,
+        "heading":             structured.get("heading", ""),
+        "subheading":          structured.get("subheading", ""),
+        "evidence":            structured.get("evidence", []),
+        "opportunity":         structured.get("opportunity", ""),
+        "action":              structured.get("action", ""),
+        "suggested_followups": structured.get("suggested_followups", []),
+        "chart_spec":          structured.get("chart_spec"),
     }
 
 
-# ── Entry point ────────────────────────────────────────────────────────────────
+# ── Suggest starters ──────────────────────────────────────────────────────────
+
+def suggest_starters(
+    context_path: Optional[Path] = None,
+    objects_path: Optional[Path] = None,
+) -> list:
+    cache_key = str(context_path)
+    if cache_key in _starter_cache:
+        return _starter_cache[cache_key]
+
+    client        = OpenAI()
+    _context_path = context_path or Path("./data/config/client/payd/context.yaml")
+    _objects_path = objects_path or Path("./data/config/client/payd/objects.yaml")
+
+    try:
+        context_section = _load_business_context(_context_path)
+    except Exception as e:
+        logger.warning(f"[suggest_starters] Could not load context: {e}")
+        return []
+
+    try:
+        raw_objects  = yaml.safe_load(_objects_path.read_text(encoding="utf-8"))
+        object_lines = "\n".join(
+            f"- {obj['name']}: {obj.get('description', '').strip()}"
+            for obj in raw_objects.get("objects", [])
+        )
+    except Exception as e:
+        logger.warning(f"[suggest_starters] Could not load objects: {e}")
+        object_lines = ""
+
+    prompt = (
+        f"You are an analyst looking at a financial platform.\n\n"
+        f"BUSINESS CONTEXT:\n{context_section}\n\n"
+        f"AVAILABLE ANALYTICAL OBJECTS:\n{object_lines}\n\n"
+        f"Suggest exactly 3 opening questions a senior business user would ask on their first session.\n\n"
+        f"Rules:\n"
+        f"- Each question must target a different object.\n"
+        f"- Sound like a business person, not a data analyst.\n"
+        f"- No SQL, no technical terms, no object names.\n"
+        f"- Return a JSON array of 3 strings only. No preamble. No markdown fences."
+    )
+
+    try:
+        resp = client.chat.completions.create(
+            model=MODEL,
+            max_tokens=256,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        raw      = resp.choices[0].message.content.strip()
+        cleaned  = re.sub(r"^```[a-z]*\n?|```$", "", raw, flags=re.MULTILINE).strip()
+        starters = json.loads(cleaned)
+        if isinstance(starters, list):
+            result = [s for s in starters if isinstance(s, str)][:3]
+            _starter_cache[cache_key] = result
+            return result
+    except Exception as e:
+        logger.warning(f"[suggest_starters] LLM call failed: {e}")
+
+    return []
+
+
+# ── Entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     import argparse
     logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)-8s | %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
+        level  = logging.INFO,
+        format = "%(asctime)s | %(levelname)-8s | %(message)s",
+        datefmt= "%Y-%m-%d %H:%M:%S",
     )
 
     parser = argparse.ArgumentParser(description="Theseus Planner — POC runner")
@@ -413,9 +667,6 @@ if __name__ == "__main__":
     parser.add_argument("--context",   default="engine/payd_context.yaml")
     parser.add_argument("--plan-only", action="store_true")
     args = parser.parse_args()
-
-    CONTEXT_PATH     = Path(args.context)
-    CORE_PROMPT_PATH = Path("engine/planner_core.txt")
 
     tools.initialise(
         db_path      = args.db_path,
@@ -444,10 +695,23 @@ if __name__ == "__main__":
     else:
         response = answer(
             question                = args.question,
+            context_path            = args.context,
             plan_stream_callback    = _print_chunk,
             step_stream_callback    = _print_step,
             finding_stream_callback = _print_finding,
         )
-        print(f"\n\n── FINDING ──────────────────────────────────────────────\n")
-        print(response["finding"])
+        print(f"\n\n── HEADING ──────────────────────────────────────────────\n")
+        print(response["heading"])
+        print(f"\n── SUBHEADING ───────────────────────────────────────────\n")
+        print(response["subheading"])
+        print(f"\n── EVIDENCE ─────────────────────────────────────────────\n")
+        for e in response["evidence"]:
+            print(f"  {e}")
+        print(f"\n── OPPORTUNITY ──────────────────────────────────────────\n")
+        print(response["opportunity"])
+        print(f"\n── ACTION ───────────────────────────────────────────────\n")
+        print(response["action"])
+        print(f"\n── FOLLOW-UPS ───────────────────────────────────────────\n")
+        for q in response["suggested_followups"]:
+            print(f"  • {q}")
         print(f"\n── DONE — {len(response['results'])} steps executed ──")
