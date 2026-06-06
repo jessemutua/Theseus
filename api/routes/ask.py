@@ -50,6 +50,8 @@ def ask(body: AskRequest):
             "action":              result.get("action"),
             "chart_spec":          result.get("chart_spec"),
             "suggested_followups": result.get("suggested_followups", []),
+            "intent":              result.get("intent"),
+            "result_ids":          result.get("result_ids", []),
             "error":               result.get("error"),
             "failed_step":         result.get("failed_step"),
         }
@@ -93,8 +95,9 @@ def get_schema():
 
     return {
         "example_questions": starters,
-        "objects": ["LeakyCorridors", "HighValueUser", "AtRiskClient"],
+        "objects": ["User", "Corridor", "Client"],
     }
+
 
 @router.get("/health")
 def health():

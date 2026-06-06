@@ -1,0 +1,79 @@
+# engine/grammar/primitives.yaml
+# Platform Asset — Intelligence Primitives
+#
+# OWNERSHIP: Platform-owned. Lives inside the engine.
+# MUTABILITY: Never changes when a new client connects.
+#             New primitives are added here as the platform grows.
+# STATUS: LOCKED 2026-04-25
+#
+# IMPLEMENTATION NOTE:
+#   The logic field is plain-English intent — NOT a SQL template.
+#   SQL is assembled in compute.py, not here.
+#
+# PASS TYPES:
+#   single    — one query against analytical_events, aggregated per grain.
+#   two_pass  — requires a CTE. Pass 1 aggregates per grain+week.
+#               Pass 2 runs the intelligence function over that intermediate.
+#               compute.py detects pass_type: two_pass and wraps in CTE.
+
+intelligence_primitives:
+
+  - name: "regularity_index"
+    description: >
+      Behavioral predictability of a user's transaction cadence.
+      Computed as 1 / (1 + CV) where CV = stddev(intervals) / avg(intervals).
+      Intervals are differences between consecutive user_day values per user,
+      derived via LAG(user_day) ordered by transaction_date.
+      Bounded [0, 1]. Higher = more predictable cadence.
+      Returns 0.0 when fewer than 2 transactions exist in the window.
+    input_required: "user_day"
+    pass_type: "two_pass"
+    applicable_to_concepts: ["User"]
+
+  - name: "trajectory_velocity"
+    description: >
+      Acceleration or deceleration of a metric between two tenure windows.
+      Computed as: SUM(input, current_window) / NULLIF(SUM(input, previous_window), 0).
+      Values > 1.0 = accelerating. Values < 1.0 = decelerating.
+      NULL when current_window has no data. NULLIF prevents divide-by-zero
+      when a user had no activity in the previous window.
+    input_required: "amount_usd"
+    pass_type: "single"
+    applicable_to_concepts: ["User", "Corridor"]
+
+  - name: "decay_signal"
+    description: >
+      Direction and magnitude of margin rate change between two time windows.
+      Computed as: AVG(true_net_margin / NULLIF(amount_usd, 0)) over recent_8w
+                   minus AVG(true_net_margin / NULLIF(amount_usd, 0)) over prior_8w.
+      Both windows anchored to MAX(transaction_date) in analytical_events —
+      NEVER to TODAY() or CURRENT_DATE.
+      Negative output = margin is decaying. Positive = improving.
+      NULL when either window has no completed transactions.
+    input_required: "true_net_margin"
+    input_secondary: "amount_usd"
+    pass_type: "single"
+    applicable_to_concepts: ["Corridor"]
+
+  - name: "trend_score"
+    description: >
+      Direction and strength of a metric's trend over weekly time steps per grain.
+      Computed as: CORR(row_number, weekly_aggregate) where row_number is the
+      chronological sequence of weeks and weekly_aggregate is the sum or count
+      of the input measure per grain + week_start.
+      Bounded [-1, 1]. Negative = declining trend. Positive = growing trend.
+      Requires two passes — compute.py wraps in a CTE automatically.
+      Pass 1: GROUP BY grain + week_start → named weekly aggregate column.
+              week_start MUST be in the GROUP BY or the CTE collapses to
+              one row per grain and trend has nothing to correlate over.
+      Pass 2: CORR(ROW_NUMBER() OVER (PARTITION BY grain ORDER BY week_start),
+                   weekly_aggregate_column) grouped by grain.
+              CORR input must reference the CTE alias, not the raw source field.
+      NULL when fewer than 3 weekly data points exist for a grain.
+    input_required: "transaction_id"
+    pass_type: "two_pass"
+    sql_note: >
+      DuckDB COUNT_DISTINCT does not exist. Use COUNT(DISTINCT col).
+      compute.py must render count_distinct aggregation type as
+      COUNT(DISTINCT {source}) not COUNT_DISTINCT({source}).
+    applicable_to_concepts: ["Client"]

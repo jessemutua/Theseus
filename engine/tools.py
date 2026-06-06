@@ -1,16 +1,14 @@
 # engine/tools.py
 # Theseus Layer 5 — Tool Layer
 #
-# CHANGES FROM v2:
-#   1. build_chart guards against list args from planner.
-#   2. query_object stats always run on full columns, not measure subset.
-#   3. _view_stats removes TRY_CAST — try/except handles non-numeric cols.
-#   4. _build_filter_clause guards against None values.
-#   5. clear_results uses list() copy to avoid dirty state on exception.
-#   6. signal_check magnitude stats dropna() removed (redundant).
-# CHANGES FROM v3:
-#   7. build_chart cols_needed filters non-str to survive any list leakage.
-#   8. compute_metric adds 'sum' handler.
+# CHANGES FROM v0.1.0:
+#   ToolSession.__init__ now takes primitives_path and concepts_path instead
+#   of grammar_path. ObjectResolver is instantiated with the split signature.
+#   describe_schema() reads from self._resolver.primitives dict directly
+#   instead of self._resolver.grammar — grammar attribute no longer exists.
+#   Module-level initialise() updated to accept primitives_path + concepts_path.
+#   grammar_path retained as a deprecated no-op kwarg to avoid hard crashes
+#   from any caller not yet updated.
 
 import logging
 import uuid
@@ -29,15 +27,21 @@ class ToolSession:
 
     def __init__(
         self,
-        db_path:      str = "data/theseus.duckdb",
-        grammar_path: str = "engine/fintech_analysis_definition.yaml",
-        objects_path: str = "engine/payd_objects.yaml",
+        db_path:         str = "data/analytical/analytical_events.duckdb",
+        primitives_path: str = "engine/grammar/primitives.yaml",
+        concepts_path:   str = "engine/grammar/concepts.yaml",
+        objects_path:    str = "data/config/client/payd/objects.yaml",
     ):
-        self.db_path      = db_path
-        self.grammar_path = grammar_path
-        self.objects_path = objects_path
-        self._conn         = duckdb.connect(db_path)
-        self._resolver     = ObjectResolver(grammar_path=grammar_path, objects_path=objects_path)
+        self.db_path         = db_path
+        self.primitives_path = primitives_path
+        self.concepts_path   = concepts_path
+        self.objects_path    = objects_path
+        self._conn           = duckdb.connect(db_path)
+        self._resolver       = ObjectResolver(
+            primitives_path=primitives_path,
+            concepts_path=concepts_path,
+            objects_path=objects_path,
+        )
         self._result_store: Dict[str, Dict] = {}
         logger.info(f"[ToolSession] Initialised. DB: {db_path}")
 
@@ -67,13 +71,19 @@ class ToolSession:
         self._conn.execute(
             f"CREATE OR REPLACE TEMP VIEW {view_name} AS SELECT * FROM _df_{view_name}"
         )
+
+        sort         = spec.get("sort")
+        primary_metric = sort["field"] if sort else None
+
         self._result_store[result_id] = {
-            "view_name":   view_name,
-            "object_name": object_name,
-            "spec":        spec,
-            "row_count":   len(df),
-            "columns":     list(df.columns),
-            "created_at":  datetime.utcnow().isoformat(),
+            "view_name":      view_name,
+            "object_name":    object_name,
+            "spec":           spec,
+            "row_count":      len(df),
+            "columns":        list(df.columns),
+            "primary_metric": primary_metric,
+            "preview":        self._df_preview(df, n=3),
+            "created_at":     datetime.utcnow().isoformat(),
         }
         logger.info(f"[tools] Stored '{result_id}' — {len(df):,} rows.")
 
@@ -120,10 +130,6 @@ class ToolSession:
 
     @staticmethod
     def _build_filter_clause(filters: Dict[str, Any], spec: Dict) -> tuple:
-        """
-        Split filters into WHERE (raw columns) and HAVING (computed aliases).
-        Derives computed column names from the spec.
-        """
         computed_cols = (
             {m["name"] for m in spec.get("measures", [])}
             | {s["name"] for s in spec.get("signals",  [])}
@@ -163,7 +169,6 @@ class ToolSession:
 
     @staticmethod
     def _coerce_str(val: Any, label: str) -> Optional[str]:
-        """Coerce a value to str, handling list args from the planner."""
         if val is None:
             return None
         if isinstance(val, list):
@@ -208,14 +213,14 @@ class ToolSession:
                 "sort":                 spec.get("sort"),
             })
 
-        grammar    = self._resolver.grammar
+        # Read primitives from the resolver's indexed dict — no .grammar attribute.
         primitives = [
             {
-                "name":        p["name"],
+                "name":        name,
                 "description": p.get("description", ""),
                 "pass_type":   p["pass_type"],
             }
-            for p in grammar.get("intelligence_primitives", [])
+            for name, p in self._resolver.primitives.items()
         ]
 
         logger.info(f"[describe_schema] Returned {len(objects)} objects.")
@@ -285,6 +290,7 @@ class ToolSession:
             "result":      result,
             "sql":         sql,
         }
+
     def _run_metric_sql(
         self,
         view_name:   str,
@@ -294,7 +300,6 @@ class ToolSession:
         conn = self._conn
 
         def _col() -> str:
-            """Resolve column from any key the planner might use."""
             for key in ("columns", "column", "col", "field", "measure", "metric"):
                 val = params.get(key)
                 if val:
@@ -397,7 +402,8 @@ class ToolSession:
         raise ValueError(
             f"[compute_metric] Unknown metric '{metric_name}'. "
             f"Supported: sum, median, percentile, above_cohort, correlation, top_n, share_of_total."
-        ) 
+        )
+
     # ── Tool 4 — signal_check ──────────────────────────────────────────────────
 
     def signal_check(
@@ -483,7 +489,6 @@ class ToolSession:
         entry     = self._require_result(result_id)
         view_name = entry["view_name"]
 
-        # Coerce list args — planner occasionally wraps columns in a list
         x     = self._coerce_str(x, "x")
         y     = self._coerce_str(y, "y")
         color = self._coerce_str(color, "color")
@@ -492,8 +497,6 @@ class ToolSession:
             logger.warning(f"[build_chart] Missing x or y — skipping chart.")
             return {"result_id": result_id, "vega_lite": None, "row_count": 0}
 
-        # FIX: guard isinstance(c, str) so any list leakage past _coerce_str
-        # can never reach ", ".join(...)
         cols_needed  = [c for c in [x, y, color] if isinstance(c, str) and c]
         cols_sql     = ", ".join(cols_needed)
         order_clause = f"ORDER BY {y} DESC NULLS LAST" if chart_type == "bar" else ""
@@ -581,11 +584,13 @@ class ToolSession:
             "count": len(self._result_store),
             "results": [
                 {
-                    "result_id":  rid,
-                    "object":     entry["object_name"],
-                    "row_count":  entry["row_count"],
-                    "columns":    entry["columns"],
-                    "created_at": entry["created_at"],
+                    "result_id":      rid,
+                    "object":         entry["object_name"],
+                    "row_count":      entry["row_count"],
+                    "columns":        entry["columns"],
+                    "primary_metric": entry.get("primary_metric"),
+                    "preview":        entry.get("preview", []),
+                    "created_at":     entry["created_at"],
                 }
                 for rid, entry in self._result_store.items()
             ],
@@ -598,14 +603,24 @@ _default_session: Optional[ToolSession] = None
 
 
 def initialise(
-    db_path:      str = "data/theseus.duckdb",
-    grammar_path: str = "engine/fintech_analysis_definition.yaml",
-    objects_path: str = "engine/payd_objects.yaml",
+    db_path:         str = "data/analytical/analytical_events.duckdb",
+    primitives_path: str = "engine/grammar/primitives.yaml",
+    concepts_path:   str = "engine/grammar/concepts.yaml",
+    objects_path:    str = "data/config/client/payd/objects.yaml",
+    # Deprecated — accepted but ignored so any caller not yet updated
+    # does not hard-crash. Remove once all callers are updated.
+    grammar_path:    Optional[str] = None,
 ):
+    if grammar_path is not None:
+        logger.warning(
+            "[tools] initialise() received deprecated 'grammar_path' argument — ignored. "
+            "Pass primitives_path and concepts_path instead."
+        )
     global _default_session
     _default_session = ToolSession(
         db_path=db_path,
-        grammar_path=grammar_path,
+        primitives_path=primitives_path,
+        concepts_path=concepts_path,
         objects_path=objects_path,
     )
 

@@ -1,3 +1,12 @@
+# api/routes/sessions.py
+#
+# CHANGES FROM v0.1.0:
+#   Replaced GRAMMAR_PATH constant with PRIMITIVES_PATH and CONCEPTS_PATH.
+#   session.initialise() call updated to pass the two split grammar paths.
+#   REQUIRED_SLOTS and SLOT_LABELS updated — grammar_path slot removed,
+#   no new required slots added (grammar files are platform-owned constants,
+#   not client-uploaded config).
+
 from fastapi import APIRouter, HTTPException
 import api.database as db
 from api.models import NewSessionResponse, SessionSummary
@@ -13,7 +22,8 @@ SLOT_LABELS = {
     "context_path": "Business description",
 }
 
-GRAMMAR_PATH = "config/platform/fintech_analysis_definition.yaml"
+PRIMITIVES_PATH = "engine/grammar/primitives.yaml"
+CONCEPTS_PATH   = "engine/grammar/concepts.yaml"
 
 
 @router.post("/session/new", response_model=NewSessionResponse)
@@ -30,10 +40,11 @@ def new_session():
 
     session = TheseusSession()
     session.initialise(
-        db_path=      config["db_url"]["value"],
-        grammar_path= GRAMMAR_PATH,
-        objects_path= config["objects_path"]["value"],
-        context_path= config["context_path"]["value"],
+        db_path=         config["db_url"]["value"],
+        primitives_path= PRIMITIVES_PATH,
+        concepts_path=   CONCEPTS_PATH,
+        objects_path=    config["objects_path"]["value"],
+        context_path=    config["context_path"]["value"],
     )
 
     db.create_session(

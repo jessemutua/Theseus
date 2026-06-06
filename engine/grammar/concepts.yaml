@@ -1,0 +1,153 @@
+# engine/grammar/concepts.yaml
+# Platform Asset — Concept Definitions and Allowed Operations
+#
+# OWNERSHIP: Platform-owned. Lives inside the engine.
+# MUTABILITY: New concepts added here as new entity types are onboarded.
+#             Column names match analytical_events exactly.
+# STATUS: LOCKED 2026-04-25
+#
+# RULE 1: Every object must group by at least one dimension from its concept.
+# RULE 2: Every object must apply at least one intelligence primitive.
+#         An object using only aggregations is a reporting object and is
+#         rejected by objects.py at validation time.
+# RULE 3: status is excluded from all group_by operations. It is a filter
+#         field only. Grouping by completed/failed/pending produces
+#         meaningless comparisons.
+
+concepts:
+
+  User:
+    description: "Individual remittance senders and B2B payroll recipients"
+    grain: "user_id"
+    dimensions:
+      - user_id
+      - corridor
+      # NOTE: week_start is intentionally excluded from User dimensions.
+      # User objects produce one row per user, not one row per user per week.
+      # Temporal decomposition is handled by the intelligence primitives
+      # via their internal window definitions.
+    measures:
+      - name: "amount_usd"
+        allowed_aggregations: [sum, avg, max]
+        allowed_intelligence: [trajectory_velocity]
+      - name: "user_day"
+        allowed_aggregations: [max]
+        allowed_intelligence: [regularity_index]
+        # max(user_day) gives tenure at the time of latest transaction —
+        # used as a supporting evidence field, not as input to regularity_index.
+        # regularity_index receives intervals derived from user_day via LAG.
+      - name: "transaction_id"
+        allowed_aggregations: [count]
+        allowed_intelligence: []
+      - name: "transaction_date"
+        allowed_aggregations: [max, datediff_from_max]
+        allowed_intelligence: []
+        # datediff_from_max: days between the dataset-wide max transaction_date
+        # and the per-user max transaction_date. Used for days_since_last_transaction.
+    quality_checks:
+      - "amount_usd > 0"
+      - "user_day >= 0"
+
+  Corridor:
+    description: "Transaction routes — e.g. EU→NG, US→KE"
+    grain: "corridor"
+    # GRAIN NOTE: corridor is the grain. week_start is NOT a dimension here.
+    # Corridor objects produce one row per corridor — a ranked list.
+    # The decay_signal primitive handles temporal comparison internally
+    # using its own 8-week window logic. week_start is never in the output.
+    dimensions:
+      - corridor
+    measures:
+      - name: "true_net_margin"
+        allowed_aggregations: [sum, avg]
+        allowed_intelligence: [decay_signal]
+      - name: "amount_usd"
+        allowed_aggregations: [sum]
+        allowed_intelligence: [trajectory_velocity]
+      - name: "transaction_id"
+        allowed_aggregations: [count]
+        allowed_intelligence: []
+    quality_checks:
+      - "amount_usd > 0"
+
+  Client:
+    description: "B2B agencies sending batch payroll transactions to freelancers"
+    grain: "b2b_client_id"
+    dimensions:
+      - b2b_client_id
+    measures:
+      - name: "transaction_id"
+        allowed_aggregations: [count]
+        allowed_intelligence: [trend_score]
+      - name: "amount_usd"
+        allowed_aggregations: [sum]
+        allowed_intelligence: [trend_score]
+      - name: "week_start"
+        allowed_aggregations: [count_distinct]
+        allowed_intelligence: []
+    quality_checks:
+      - "amount_usd > 0"
+
+  Product:
+    description: "Product types offered on the platform — e.g. remittance, payroll, bill payment"
+    grain: "product_type"
+    dimensions:
+      - product_type
+    measures:
+      - name: "amount_usd"
+        allowed_aggregations: [sum]
+        allowed_intelligence: [trajectory_velocity]
+      - name: "true_net_margin"
+        allowed_aggregations: [sum, avg]
+        allowed_intelligence: [decay_signal]
+      - name: "transaction_id"
+        allowed_aggregations: [count]
+        allowed_intelligence: []
+    quality_checks:
+      - "amount_usd > 0"
+
+  Transaction:
+    description: "Individual transaction events — grain for anomaly and failure analysis"
+    grain: "transaction_id"
+    dimensions:
+      - transaction_id
+      - corridor
+      - product_type
+      - b2b_client_id
+      - user_id
+    measures:
+      - name: "amount_usd"
+        allowed_aggregations: [sum, avg, max]
+        allowed_intelligence: []
+      - name: "true_net_margin"
+        allowed_aggregations: [sum, avg]
+        allowed_intelligence: []
+      - name: "fee_usd"
+        allowed_aggregations: [sum, avg]
+        allowed_intelligence: []
+    quality_checks:
+      - "amount_usd > 0"
+
+
+# =============================================================================
+# GLOBAL QUALITY CHECKS
+# Applied by objects.py after every compute() call, regardless of object type.
+# These checks run on the output DataFrame, not on the SQL.
+# =============================================================================
+
+global_quality_checks:
+
+  no_null_keys:
+    description: "Primary key columns must not contain NULL values"
+    applies_to: [user_id, b2b_client_id, corridor, transaction_id]
+
+  no_negative_financial_measures:
+    description: >
+      Core financial input measures must be non-negative.
+      true_net_margin is explicitly excluded — it can be negative and that
+      is a finding, not a data quality failure.
+    applies_to: [amount_usd, fee_usd, provider_cost]
+
+  referential_integrity:
+    description: "All foreign keys must resolve in analytical_events — no orphaned rows"
+    applies_to: [user_id, b2b_client_id]

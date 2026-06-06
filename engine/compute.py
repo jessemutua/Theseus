@@ -4,13 +4,12 @@
 # Sole responsibility: receive a resolved spec from ObjectResolver and execute
 # it against analytical_events in DuckDB. Returns a pandas DataFrame.
 #
-# CHANGES FROM v1:
-#   1. Primitive dispatch uses registry dicts — adding a primitive is one line.
-#   2. Two-pass SQL wraps the final SELECT in a subquery so post-join filters
-#      (e.g. regularity_score > 0.42) never fire before the CTE is joined.
-#   3. _regularity_index_cte uses gaps_{name} not gaps — safe for multi-signal objects.
-#   4. Reference cohort benchmark is computed once and cached on the spec dict.
-#   5. Validation consolidated into a single _check rule dispatcher.
+# CHANGES FROM v0.1.0:
+#   Added datediff_from_max aggregation support in _build_single_pass_sql and
+#   _build_two_pass_sql. When a measure declares aggregation: DATEDIFF_FROM_MAX,
+#   the SQL is emitted at the builder level (not in _measure_sql) because it
+#   requires base_filter to anchor the dataset-wide MAX correctly.
+#   _measure_sql is unchanged — it handles all other aggregation types.
 #
 # DOMAIN-AGNOSTIC. No Payd-specific logic. No YAML access.
 # All math happens in DuckDB SQL — never in pandas.
@@ -26,7 +25,6 @@ logger = logging.getLogger(__name__)
 # ── Primitive registries ───────────────────────────────────────────────────────
 # Adding a new primitive = add one entry here. Nothing else changes.
 
-# Registered at module bottom after function definitions.
 _SINGLE_PASS_BUILDERS: Dict[str, Any] = {}
 _TWO_PASS_BUILDERS:    Dict[str, Any] = {}
 
@@ -56,7 +54,6 @@ def compute(conn: duckdb.DuckDBPyConnection, spec: Dict[str, Any]) -> pd.DataFra
     if spec.get("reference_cohort"):
         df = _append_reference_cohort(conn, spec, df)
 
-    # Reorder columns to match output_columns declaration, extras appended after.
     output_cols = spec.get("output_columns", [])
     if output_cols:
         missing = [c for c in output_cols if c not in df.columns]
@@ -72,13 +69,55 @@ def compute(conn: duckdb.DuckDBPyConnection, spec: Dict[str, Any]) -> pd.DataFra
 
 # ── SQL builders ───────────────────────────────────────────────────────────────
 
+def _datediff_from_max_sql(measure: Dict, base_filter: str) -> str:
+    """
+    Emit SQL for datediff_from_max aggregation.
+    Computes days between the dataset-wide MAX of source and the per-grain MAX.
+    Anchored to the same base_filter population as the main query so corridor-
+    or client-filtered queries do not pick up the wrong global max.
+    Called at the builder level (not inside _measure_sql) because it needs
+    base_filter, which _measure_sql does not receive.
+    """
+    name   = measure["name"]
+    source = measure["source"]
+    filt   = measure.get("filter")
+
+    inner_filter = f"{base_filter} AND {filt}" if filt else base_filter
+
+    return (
+        f"DATEDIFF('day', CAST(MAX({source}) AS DATE), "
+        f"CAST((SELECT MAX({source}) FROM analytical_events WHERE {inner_filter}) AS DATE)"
+        f") AS {name}"
+    )
+
+
+def _build_select_parts(measures: list, signals: list, group_by: list, base_filter: str) -> list:
+    """
+    Build the SELECT column list for a single-pass query.
+    Handles datediff_from_max at this level; delegates everything else to
+    _measure_sql and _single_pass_signal_sql.
+    """
+    parts = list(group_by)
+    for m in measures:
+        if m["aggregation"] == "DATEDIFF_FROM_MAX":
+            parts.append(_datediff_from_max_sql(m, base_filter))
+        else:
+            parts.append(_measure_sql(m))
+    for s in signals:
+        parts.append(_single_pass_signal_sql(s, base_filter))
+    return parts
+
+
 def _build_single_pass_sql(spec: Dict) -> str:
     group_by    = spec["group_by"]
     base_filter = spec["base_filter"]
 
-    select_parts  = list(group_by)
-    select_parts += [_measure_sql(m) for m in spec["measures"]]
-    select_parts += [_single_pass_signal_sql(s, base_filter) for s in spec["signals"]]
+    select_parts = _build_select_parts(
+        spec["measures"],
+        spec["signals"],
+        group_by,
+        base_filter,
+    )
 
     sql = (
         f"SELECT\n    {',\n    '.join(select_parts)}\n"
@@ -105,9 +144,6 @@ def _build_two_pass_sql(spec: Dict) -> str:
     group_by    = spec["group_by"]
     base_filter = spec["base_filter"]
 
-    # Identify two-pass signal names so we can guard the HAVING clause.
-    # These columns don't exist until after the final JOIN — any HAVING
-    # clause that references them will produce a binder error.
     two_pass_names = {s["name"] for s in spec["signals"] if s["pass_type"] == "two_pass"}
 
     safe_having = [
@@ -121,13 +157,11 @@ def _build_two_pass_sql(spec: Dict) -> str:
             f"(will be applied as post-join WHERE): {stripped}"
         )
 
-    # Post-join filters: two-pass signal conditions that were stripped from HAVING.
     post_join_filters = [
         clause for clause in (spec.get("having") or [])
         if any(name in clause for name in two_pass_names)
     ]
 
-    # Build CTEs for two-pass signals.
     all_cte_fragments = []
     signal_joins      = []
 
@@ -138,13 +172,16 @@ def _build_two_pass_sql(spec: Dict) -> str:
             signal_joins.append((f"{signal['name']}_cte", signal["name"], col_name))
 
     # Main CTE: measures + single-pass signals only.
-    main_select  = list(group_by)
-    main_select += [_measure_sql(m) for m in spec["measures"]]
-    main_select += [
-        _single_pass_signal_sql(s, base_filter)
-        for s in spec["signals"]
-        if s["pass_type"] == "single"
-    ]
+    # datediff_from_max is handled here at the builder level.
+    main_select = list(group_by)
+    for m in spec["measures"]:
+        if m["aggregation"] == "DATEDIFF_FROM_MAX":
+            main_select.append(_datediff_from_max_sql(m, base_filter))
+        else:
+            main_select.append(_measure_sql(m))
+    for s in spec["signals"]:
+        if s["pass_type"] == "single":
+            main_select.append(_single_pass_signal_sql(s, base_filter))
 
     main_cte = (
         f"main AS (\n"
@@ -159,7 +196,6 @@ def _build_two_pass_sql(spec: Dict) -> str:
 
     all_cte_fragments.append(main_cte)
 
-    # Final SELECT: main.* + joined two-pass signal columns.
     final_select = ["main.*"]
     join_clauses = []
 
@@ -176,8 +212,6 @@ def _build_two_pass_sql(spec: Dict) -> str:
         + "\n".join(join_clauses)
     )
 
-    # Wrap in subquery so post-join filters and sort operate on the
-    # fully-joined result — never on a partial CTE.
     sort = spec.get("sort")
     where_parts = [f"{f} IS NOT NULL" for f in ([sort["field"]] if sort else [])]
     where_parts += post_join_filters
@@ -200,6 +234,11 @@ def _build_two_pass_sql(spec: Dict) -> str:
 # ── Measure SQL ────────────────────────────────────────────────────────────────
 
 def _measure_sql(measure: Dict) -> str:
+    """
+    Emit SQL for a single measure column.
+    DATEDIFF_FROM_MAX is intentionally not handled here — it requires
+    base_filter and is emitted at the builder level instead.
+    """
     name   = measure["name"]
     source = measure["source"]
     agg    = measure["aggregation"].upper()
@@ -290,8 +329,6 @@ def _regularity_index_cte(
 
     gap_filter = f"{base_filter} AND {window}" if window else base_filter
 
-    # Use gaps_{name} not gaps — safe when multiple regularity signals exist
-    # on the same object.
     gaps_cte = (
         f"gaps_{name} AS (\n"
         f"    SELECT\n"
@@ -326,10 +363,6 @@ def _regularity_index_cte(
 def _trend_score_cte(
     signal: Dict, grain: str, base_filter: str
 ) -> Tuple[str, str]:
-    """
-    DuckDB does not permit window functions nested inside aggregates.
-    Fix: compute ROW_NUMBER() in pass 1 so pass 2 sees it as a plain column.
-    """
     name      = signal["name"]
     cte_alias = f"{name}_cte"
     field     = signal["input"]
@@ -385,8 +418,6 @@ def _append_reference_cohort(
     grain            = spec["grain"]
     ref_col          = f"reference_{benchmark_metric}"
 
-    # Use cached benchmark if already computed this session.
-    # Avoids a full-table scan on every question that touches this object.
     cache_key = f"_ref_cache_{name}_{benchmark_metric}"
     if cache_key in spec:
         df[ref_col] = spec[cache_key]
@@ -442,8 +473,6 @@ def _append_reference_cohort(
         ref_df  = conn.execute(cohort_sql).df()
         ref_val = ref_df[ref_col].iloc[0] if len(ref_df) > 0 else None
         df[ref_col] = ref_val
-
-        # Cache on the spec dict so subsequent calls in the same session skip the query.
         spec[cache_key] = ref_val
 
         if ref_val is not None:
@@ -461,7 +490,6 @@ def _append_reference_cohort(
 def _run_validation(df: pd.DataFrame, spec: Dict):
     name = spec["name"]
 
-    # Rule checker dispatch — adding a new rule type is one entry here.
     def _check_not_null(col, _arg, msg):
         n = col.isna().sum()
         if n > 0:
@@ -569,17 +597,19 @@ if __name__ == "__main__":
     )
 
     parser = argparse.ArgumentParser(description="Theseus Compute Layer — runner")
-    parser.add_argument("--grammar",  default="engine/fintech_analysis_definition.yaml")
-    parser.add_argument("--objects",  default="engine/payd_objects.yaml")
-    parser.add_argument("--db-path",  default="data/theseus.duckdb")
-    parser.add_argument("--object",   dest="target", default=None)
-    parser.add_argument("--show-sql", action="store_true")
+    parser.add_argument("--primitives", default="engine/grammar/primitives.yaml")
+    parser.add_argument("--concepts",   default="engine/grammar/concepts.yaml")
+    parser.add_argument("--objects",    default="data/config/client/payd/objects.yaml")
+    parser.add_argument("--db-path",    default="data/analytical/analytical_events.duckdb")
+    parser.add_argument("--object",     dest="target", default=None)
+    parser.add_argument("--show-sql",   action="store_true")
     args = parser.parse_args()
 
     from engine.objects import ObjectResolver
 
     resolver = ObjectResolver(
-        grammar_path=args.grammar,
+        primitives_path=args.primitives,
+        concepts_path=args.concepts,
         objects_path=args.objects,
     )
 

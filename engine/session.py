@@ -1,3 +1,10 @@
+# engine/session.py
+#
+# CHANGES FROM v0.1.0:
+#   CONFIG_DEFAULTS replaces grammar_path with primitives_path + concepts_path.
+#   TheseusSession.initialise() signature updated to match.
+#   tools.initialise() call updated to pass primitives_path and concepts_path.
+
 import uuid
 import time
 import logging
@@ -9,10 +16,11 @@ logger = logging.getLogger(__name__)
 SESSION_MAX_TURNS = 8
 
 CONFIG_DEFAULTS = {
-    "db_path":      "data/theseus.duckdb",
-    "grammar_path": "engine/fintech_analysis_definition.yaml",
-    "objects_path": "engine/payd_objects.yaml",
-    "context_path": "engine/payd_context.yaml",
+    "db_path":         "data/analytical/analytical_events.duckdb",
+    "primitives_path": "engine/grammar/primitives.yaml",
+    "concepts_path":   "engine/grammar/concepts.yaml",
+    "objects_path":    "data/config/client/payd/objects.yaml",
+    "context_path":    "data/config/client/payd/context.yaml",
 }
 
 
@@ -26,16 +34,18 @@ class TheseusSession:
 
     def initialise(
         self,
-        db_path:      str,
-        grammar_path: str,
-        objects_path: str,
-        context_path: str,
+        db_path:         str,
+        primitives_path: str,
+        concepts_path:   str,
+        objects_path:    str,
+        context_path:    str,
     ) -> "TheseusSession":
         self.config = {
-            "db_path":      db_path,
-            "grammar_path": grammar_path,
-            "objects_path": objects_path,
-            "context_path": context_path,
+            "db_path":         db_path,
+            "primitives_path": primitives_path,
+            "concepts_path":   concepts_path,
+            "objects_path":    objects_path,
+            "context_path":    context_path,
         }
         return self
 
@@ -60,9 +70,10 @@ class TheseusSession:
 
         import engine.tools as tools
         tools.initialise(
-            db_path=      self.config["db_path"],
-            grammar_path= self.config["grammar_path"],
-            objects_path= self.config["objects_path"],
+            db_path=         self.config["db_path"],
+            primitives_path= self.config["primitives_path"],
+            concepts_path=   self.config["concepts_path"],
+            objects_path=    self.config["objects_path"],
         )
 
         logger.info(
@@ -99,7 +110,6 @@ class TheseusSession:
     def _build_history_context(self) -> list:
         context = []
         for turn in self.history:
-            # Use heading + subheading as the finding summary for the planner
             heading    = turn.get("heading") or ""
             subheading = turn.get("subheading") or ""
             finding    = f"{heading} — {subheading}".strip(" —") if heading else ""
@@ -116,7 +126,6 @@ class TheseusSession:
         subheading = raw.get("subheading") or ""
         can_answer = raw.get("can_answer", False)
 
-        # Success only if we got a heading back from the synthesiser
         status = "success" if (can_answer and heading) else "partial"
 
         object_used = ""

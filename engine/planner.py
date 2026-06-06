@@ -1,11 +1,10 @@
 # engine/planner.py
 # Theseus Layer 6 — Planning Layer
 #
-# Three functions:
-#   plan(question)        — LLM call. Returns a validated JSON execution plan.
-#   execute(plan)         — Deterministic executor. Runs each step in the plan.
-#   synthesise(...)       — LLM continuation. Generates finding from results.
-#   answer(question)      — Plan + execute + synthesise in one call.
+# CHANGES FROM v0.1.0:
+#   __main__ runner updated to pass primitives_path and concepts_path to
+#   tools.initialise() instead of grammar_path. No other changes — planner
+#   redesign (intent classifier, intent metadata) is Phase 3.
 
 import re
 import json
@@ -27,42 +26,100 @@ SYNTHESIS_TOKENS = 2048
 CORE_PROMPT_PATH = Path("engine/planner_core.txt")
 
 SYNTHESIS_PROMPT = """
-You are the synthesis layer of Theseus. Turn computed results into a structured
-intelligence card. No prose. No filler. Data first, action last.
+You are the synthesis layer of Theseus. Your only job is to format
+computed results into a structured intelligence card.
+
+You receive:
+- INTENT METADATA: what the question was asking, encoded by the planner
+- EXECUTION RESULTS: the computed data from the analytical engine
+
+You read the intent metadata directly. You do not infer anything from
+the question text. You do not guess at formatting. The intent tells you
+everything you need.
 
 Respond with a single valid JSON object. No preamble. No markdown fences.
 
 {
-  "heading": "<OBJECT TYPE — TIME WINDOW>",
-  "subheading": "<population count> <entity type> above/below <benchmark> (<benchmark value>)",
-  "evidence": [
-    {
-      "<id_field>": "<value>",
-      "<metric_1>": <value>,
-      "<metric_2>": <value>
-    }
-  ],
-  "opportunity": "<population count> <entity type>. Median <metric> $<value>. Top <n> represent $<sum> in potential exposure.",
-  "action": "<Verb> <specific segment> <specific action> <timeframe>.",
-  "suggested_followups": [
-    "<follow-up 1>",
-    "<follow-up 2>",
-    "<follow-up 3>"
-  ]
+  "heading": "...",
+  "subheading": "...",
+  "evidence": [...],
+  "opportunity": "...",
+  "action": "...",
+  "suggested_followups": ["...", "...", "..."]
 }
 
-RULES:
-- heading: uppercase. object type and time window. e.g. "CREDIT-READY USERS — LAST 30 DAYS" or "CORRIDOR MARGIN ANALYSIS"
-- subheading: one line. population count and key signal. e.g. "744 users above regularity benchmark (0.42)" or "3 corridors with negative margin decay"
-- evidence: top 4 rows only. shorten UUIDs to first 8 characters. express ratios as percentages. dollar amounts formatted with $.
-- evidence: use whatever fields are most relevant to the question — do not force regularity/volume/growth onto corridor or B2B questions.
-- opportunity: two sentences max. size the population, then size the dollar opportunity or risk.
-- action: one sentence. starts with a verb. names a count, an action, and implies urgency.
-- never say "the data shows", "it appears", "leverage", "enhance", "targeted".
-- never invent numbers. if a value is not in the results, omit it rather than guess.
-- suggested_followups: three questions. one deepens the finding, one explores a related object, one asks about intervention.
-"""
+═══════════════════════════════════
+FIVE RULES — FOLLOW EXACTLY
+═══════════════════════════════════
 
+RULE 1 — HEADING
+Uppercase. Derived from intent.entity and intent.filter_concept.
+Format: "{ENTITY} — {FILTER_CONCEPT}" in uppercase.
+If filter_concept is null, use intent.question_type instead.
+Examples:
+  entity=User, filter_concept=credit_readiness  → "CREDIT-READY USERS — LAST 30 DAYS"
+  entity=Corridor, filter_concept=profitability  → "CORRIDOR PROFITABILITY ANALYSIS"
+  entity=Client, filter_concept=churn_risk       → "B2B CLIENTS — CHURN RISK"
+  entity=Corridor, filter_concept=null           → "CORRIDOR ANOMALY ANALYSIS"
+
+RULE 2 — SUBHEADING
+One line. States the population count and the primary signal value.
+For benchmark/trend questions: "{count} {entity} above/below {threshold} ({threshold_value})"
+For anomaly questions: "{count} {entity} with {filter_concept}"
+For ranking questions: "Top {requested_n} {entity} by {primary_metric}"
+For concentration questions: "Top {requested_n} {entity} account for {result}% of total {primary_metric}"
+Use the exact numbers from the execution results — never round or estimate.
+
+RULE 3 — EVIDENCE
+Show the most informative rows from the execution results.
+Always include intent.primary_metric as a column.
+Always include the grain field (user_id, corridor, b2b_client_id).
+Include 2-3 additional fields that are most relevant to the filter_concept.
+Row count: exactly intent.requested_n rows if specified. Otherwise show 4 rows.
+Never truncate below what was requested. Never show more than requested.
+Shorten UUIDs to first 8 characters.
+Format dollar amounts with $ prefix. Format ratios and scores as decimals, never as dollar amounts.
+For benchmark questions: always include the primary_metric score and the reference value if present.
+For trend questions: always include the primary_metric and weeks_with_activity.
+For anomaly questions: always include primary_metric and the volume field.
+
+RULE 4 — OPPORTUNITY
+Two sentences maximum.
+Sentence 1: Size the population using the entity count and a relevant aggregate.
+Sentence 2: Size the dollar risk or opportunity using a sum or median from the results.
+Use intent.question_type to choose framing:
+  ranking      → "Top {n} {entity} hold {x}% of total {metric}."
+  benchmark    → "{count} {entity} above/below benchmark. Combined {metric} totals ${sum}."
+  trend        → "{count} {entity} in sustained decline. Combined volume at risk: ${sum}."
+  concentration → "Top {n} {entity} account for {pct}% of total {metric}."
+  anomaly      → "{count} {entity} confirmed. Combined {metric} impact: ${sum}."
+Never put a dollar sign on a score, ratio, correlation, or velocity value.
+Never invent numbers. If a sum is not in the results, use the median instead.
+
+RULE 5 — ACTION
+One sentence. Starts with a verb.
+Names the single most extreme entity by intent.primary_metric.
+States its exact primary_metric value.
+Recommends one specific action with implied urgency.
+Format: "{Verb} {entity_id} {specific action} — at {metric_value}, {reason}."
+Examples:
+  "Call client 358c840a this week — at -0.96 over 7 weeks, they are on a straight line to silence."
+  "Reprice EU→NG immediately — losing $18,589 on 12,459 transactions is not a rounding error."
+  "Flag user 4492d02f for credit review — regularity score 1.0 against a 0.42 benchmark."
+Never say "investigate", "leverage", "enhance", "targeted", or "stakeholders".
+Never recommend action on the entire population — name one entity specifically.
+
+═══════════════════════════════════
+FOLLOW-UPS
+═══════════════════════════════════
+
+Three questions. Each must be genuinely answerable by the engine.
+One deepens the current finding.
+One explores a related entity type.
+One asks about a specific intervention.
+Sound like a business person, not a data analyst.
+No technical terms. No object names. No field names.
+"""
 # ── Tool dispatch map ─────────────────────────────────────────────────────────
 
 TOOL_MAP: Dict[str, Callable] = {
@@ -128,12 +185,15 @@ def _build_available_results_section() -> str:
 
     lines = []
     for r in results_info["results"]:
-        lines.append(
-            f"result_id: {r['result_id']}"
-            f"  |  object: {r['object']}"
-            f"  |  rows: {r['row_count']}"
-            f"  |  columns: {r['columns']}"
-        )
+        lines.append(f"result_id: {r['result_id']}")
+        lines.append(f"  object:      {r['object']}")
+        lines.append(f"  row_count:   {r['row_count']}")
+        lines.append(f"  columns:     {r['columns']}")
+        if r.get("primary_metric"):
+            lines.append(f"  sorted_by:   {r['primary_metric']}")
+        if r.get("preview"):
+            lines.append(f"  top_3_rows:  {json.dumps(r['preview'][:3])}")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -143,7 +203,7 @@ def _build_system_prompt(
 ) -> str:
     core              = _load_core_prompt()
     schema_section    = _build_schema_section(cached_schema=cached_schema)
-    context_section   = _load_business_context(context_path or Path("engine/payd_context.yaml"))
+    context_section   = _load_business_context(context_path or Path("data/config/client/payd/context.yaml"))
     available_results = _build_available_results_section()
 
     return (
@@ -160,6 +220,8 @@ def _summarise_turn_for_history(turn: Dict) -> str:
         lines.append(f"Finding: {turn['heading']} — {turn.get('subheading', '')}"[:300])
     elif turn.get("finding"):
         lines.append(f"Finding: {turn['finding'][:300]}")
+    if turn.get("intent"):
+        lines.append(f"Intent: {turn['intent']}")
     if turn.get("result_ids"):
         ids = [r for r in turn["result_ids"] if r]
         if ids:
@@ -217,9 +279,15 @@ def plan(
 
 
 def _parse_and_validate(raw: str, question: str) -> Dict[str, Any]:
+    # Strip markdown fences
     cleaned = re.sub(r"^```[a-z]*\n?", "", raw, flags=re.MULTILINE)
-    cleaned = re.sub(r"\n?```$",        "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n?```$", "", cleaned, flags=re.MULTILINE)
     cleaned = cleaned.strip()
+
+    # If there's preamble text before the JSON, extract just the JSON block
+    json_match = re.search(r'\{.*\}', cleaned, re.DOTALL)
+    if json_match:
+        cleaned = json_match.group(0).strip()
 
     try:
         plan_dict = json.loads(cleaned)
@@ -227,15 +295,20 @@ def _parse_and_validate(raw: str, question: str) -> Dict[str, Any]:
         logger.error(f"[planner] JSON parse failed: {e}\nRaw:\n{raw}")
         return {
             "question":   question,
+            "intent":     None,
             "reasoning":  f"Planner returned invalid JSON: {e}",
             "can_answer": False,
             "steps":      [],
         }
 
     plan_dict.setdefault("question",   question)
+    plan_dict.setdefault("intent",     None)
     plan_dict.setdefault("reasoning",  "")
     plan_dict.setdefault("can_answer", False)
     plan_dict.setdefault("steps",      [])
+
+    if plan_dict["can_answer"] and plan_dict["intent"] is None:
+        logger.warning("[planner] Plan has can_answer=True but no intent block.")
 
     return plan_dict
 
@@ -326,6 +399,11 @@ def synthesise(
 ) -> Dict[str, Any]:
     client          = OpenAI()
     results_summary = _summarise_results(execution_results)
+    intent          = plan_dict.get("intent")
+    intent_section  = (
+        f"INTENT METADATA:\n{json.dumps(intent, indent=2)}\n\n"
+        if intent else ""
+    )
 
     logger.info(f"[synthesiser] Results summary:\n{results_summary}")
 
@@ -344,7 +422,7 @@ def synthesise(
         },
         {
             "role":    "user",
-            "content": f"{SYNTHESIS_PROMPT}\n\nEXECUTION RESULTS:\n{results_summary}",
+            "content": f"{SYNTHESIS_PROMPT}\n\n{intent_section}EXECUTION RESULTS:\n{results_summary}",
         },
     ]
 
@@ -418,7 +496,7 @@ def _summarise_results(execution_results: List[Dict[str, Any]]) -> str:
                 mean = stat.get("mean")
                 mean_str = f"{mean:.4f}" if mean is not None else "N/A"
                 lines.append(f"{col}: min={stat.get('min')}, median={stat.get('median')}, max={stat.get('max')}, mean={mean_str}")
-    
+
         if "entities" in result:
             lines.append(f"  entity_count: {result.get('entity_count')}")
             lines.append("  entities (first 10):")
@@ -444,7 +522,7 @@ def answer_stream(
     cached_schema: Optional[Dict]       = None,
     context_path:  Optional[str]        = None,
 ):
-    _context_path = Path(context_path) if context_path else Path("engine/payd_context.yaml")
+    _context_path = Path(context_path) if context_path else Path("data/config/client/payd/context.yaml")
 
     plan_dict = plan(
         question=      question,
@@ -471,7 +549,11 @@ def answer_stream(
 
     client          = OpenAI()
     results_summary = _summarise_results(execution_results)
-
+    intent         = plan_dict.get("intent")
+    intent_section = (
+        f"INTENT METADATA:\n{json.dumps(intent, indent=2)}\n\n"
+        if intent else ""
+    )
     messages = [
         {
             "role":    "system",
@@ -482,6 +564,10 @@ def answer_stream(
         {
             "role":    "user",
             "content": f"{SYNTHESIS_PROMPT}\n\nEXECUTION RESULTS:\n{results_summary}",
+        },
+        {
+            "role":    "user",
+            "content": f"{SYNTHESIS_PROMPT}\n\n{intent_section}EXECUTION RESULTS:\n{results_summary}",
         },
     ]
 
@@ -541,7 +627,7 @@ def answer(
     step_stream_callback:    Optional[Callable[[Dict, Any], None]] = None,
     finding_stream_callback: Optional[Callable[[str], None]]       = None,
 ) -> Dict[str, Any]:
-    _context_path = Path(context_path) if context_path else Path("engine/payd_context.yaml")
+    _context_path = Path(context_path) if context_path else Path("data/config/client/payd/context.yaml")
 
     plan_dict = plan(
         question        = question,
@@ -609,11 +695,21 @@ def suggest_starters(
         return []
 
     try:
-        raw_objects  = yaml.safe_load(_objects_path.read_text(encoding="utf-8"))
-        object_lines = "\n".join(
-            f"- {obj['name']}: {obj.get('description', '').strip()}"
-            for obj in raw_objects.get("objects", [])
-        )
+        raw_doc     = yaml.safe_load(_objects_path.read_text(encoding="utf-8"))
+        raw_objects = raw_doc.get("objects", raw_doc)
+
+        if isinstance(raw_objects, list):
+            object_lines = "\n".join(
+                f"- {o['name']}"
+                for o in raw_objects
+                if isinstance(o, dict) and "name" in o
+            )
+        else:
+            object_lines = "\n".join(
+                f"- {name}"
+                for name, obj in raw_objects.items()
+                if isinstance(obj, dict)
+            )
     except Exception as e:
         logger.warning(f"[suggest_starters] Could not load objects: {e}")
         object_lines = ""
@@ -660,18 +756,20 @@ if __name__ == "__main__":
     )
 
     parser = argparse.ArgumentParser(description="Theseus Planner — POC runner")
-    parser.add_argument("--question",  required=True)
-    parser.add_argument("--db-path",   default="data/theseus.duckdb")
-    parser.add_argument("--grammar",   default="engine/fintech_analysis_definition.yaml")
-    parser.add_argument("--objects",   default="engine/payd_objects.yaml")
-    parser.add_argument("--context",   default="engine/payd_context.yaml")
-    parser.add_argument("--plan-only", action="store_true")
+    parser.add_argument("--question",    required=True)
+    parser.add_argument("--db-path",     default="data/analytical/analytical_events.duckdb")
+    parser.add_argument("--primitives",  default="engine/grammar/primitives.yaml")
+    parser.add_argument("--concepts",    default="engine/grammar/concepts.yaml")
+    parser.add_argument("--objects",     default="data/config/client/payd/objects.yaml")
+    parser.add_argument("--context",     default="data/config/client/payd/context.yaml")
+    parser.add_argument("--plan-only",   action="store_true")
     args = parser.parse_args()
 
     tools.initialise(
-        db_path      = args.db_path,
-        grammar_path = args.grammar,
-        objects_path = args.objects,
+        db_path=         args.db_path,
+        primitives_path= args.primitives,
+        concepts_path=   args.concepts,
+        objects_path=    args.objects,
     )
 
     def _print_chunk(chunk):

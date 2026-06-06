@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List, Dict, Any
 from pydantic import BaseModel
 
 
@@ -32,6 +32,8 @@ class AskResponse(BaseModel):
     action:              Optional[str]        = None
     chart_spec:          Optional[dict]       = None
     suggested_followups: list                 = []
+    intent:              Optional[Dict[str, Any]] = None
+    result_ids:          List[str]            = []
     error:               Optional[str]        = None
     failed_step:         Optional[dict]       = None
 
